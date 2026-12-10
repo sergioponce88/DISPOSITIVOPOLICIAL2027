@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D</h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 17:15</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -523,7 +523,7 @@ function renderProps(){
   <div class="row2"><div class="f"><label for="pUa">Giro de cada unidad</label><select id="pUa">${[0,45,90,-45,180].map(a=>`<option value="${a}"${a==it.ua?' selected':''}>${a}°</option>`).join('')}</select></div><div class="f"><label for="pE">Elevación (m)</label><input id="pE" type="number" step=".1" min="0" value="${it.e||0}"></div></div>`}
   ${!ru&&t.uni?(()=>{const u=UNIF[t.uni===1?it.v:t.uni]||UNIF.policia;return`<div class="f"><label>Colores del uniforme</label><div class="row2" style="grid-template-columns:1fr 1fr 1fr"><input id="pUc" type="color" value="${it.uc||u.s}" title="Chaqueta" aria-label="Color de chaqueta"><input id="pPc" type="color" value="${it.pc||u.p}" title="Pantalón" aria-label="Color de pantalón"><input id="pHc" type="color" value="${it.hc||u.h||'#141c30'}" title="Gorra o casco" aria-label="Color de gorra"></div>
   <p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Chaqueta · Pantalón · Gorra <button class="btn" id="pUr" style="height:28px;margin-left:6px">Restablecer</button></p></div>`})():''}
-  ${sec||ru?'':`<details class="f" ${it.lb||it.lt||it.lf||it.lz||it.ln?'open':''}><summary style="cursor:pointer;color:var(--mut);font-size:13px">Aspecto del cartel del rótulo</summary>
+  ${sec||ru?'':`<details class="f" id="pCart" ${it.lb||it.lt||it.lf||it.lz||it.ln?'open':''}><summary style="cursor:pointer;color:var(--gold);font-weight:600">Aspecto del cartel flotante</summary>
   <div class="row2" style="margin-top:6px"><div class="f"><label for="pLb">Fondo</label><input id="pLb" type="color" value="${it.lb||'#1e2bd6'}"></div><div class="f"><label for="pLt">Letra</label><input id="pLt" type="color" value="${it.lt||'#ffffff'}"></div></div>
   <div class="row2"><div class="f"><label for="pLf">Fuente</label><select id="pLf">${FONTS.map(f=>`<option${f===(it.lf||'Barlow Condensed')?' selected':''}>${f}</option>`).join('')}</select></div><div class="f"><label for="pLz">Tamaño (%)</label><input id="pLz" type="number" min="30" max="300" step="10" value="${it.lz||100}"></div></div>
   <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:8px"><input id="pLn" type="checkbox" ${it.ln?'checked':''} style="width:20px;height:20px">Sin fondo (solo letras)</label>
@@ -576,6 +576,9 @@ function setPtr(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((
 function groundAt(e){setPtr(e);if(tiles&&!drag){const h=ray.intersectObject(tilesWrap,true)[0];if(h)return h.point.clone()}return ray.ray.intersectPlane(gPlane.set(gPlane.normal,-(tiles&&drag?gy(cur().x,cur().z):0)),hitP)?hitP.clone():null}
 function pickItem(e){setPtr(e);const hs=ray.intersectObjects([...objs.values()],true).filter(h=>h.object.visible&&!h.object.isSprite&&h.object.name!=='ring'&&h.object.parent?.name!=='rot');
   for(const h of hs){let o=h.object;while(o&&o.userData.id===undefined)o=o.parent;if(o)return o.userData.id}return null}
+function pickLabel(e){if(!showLbl)return null;setPtr(e);const ls=[];objs.forEach(g=>{const l=g.getObjectByName('lbl');if(l&&l.visible)ls.push(l)});
+  const h=ray.intersectObjects(ls,false)[0];return h?h.object.parent.userData.id:null}
+function openCartel(){const d=$('#pCart');if(d){d.open=true;d.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 const cv=renderer.domElement;
 cv.addEventListener('pointerdown',e=>{
   if(e.button!==0)return;down={x:e.clientX,y:e.clientY};
@@ -603,6 +606,7 @@ cv.addEventListener('pointerup',e=>{
     const o={t:c[0],v:c[1],rows:c[2],cols:c[3],x:p.x,z:p.z,r:placeRot,label:c[2]*c[3]>1?c[4]:''};
     if(c[0]==='sector')Object.assign(o,{label:'Sector',w:22,d:8,col:'#1e2bd6'});
     add(o);commit();return}
+  const L=pickLabel(e);if(L!==null){select(L);openCartel();return}
   select(pickItem(e));
 });
 addEventListener('keydown',e=>{
