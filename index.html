@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 17:15</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 17:25</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -129,6 +129,7 @@ const G = {
   sph:new THREE.SphereGeometry(.5,14,10),
   cone:new THREE.ConeGeometry(.5,1,16),
   pyr:new THREE.ConeGeometry(.5,1,4),
+  pl:new THREE.PlaneGeometry(1,1),
   flag:(()=>{const g=new THREE.PlaneGeometry(1,1,16,2);g.translate(.5,0,0);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,Math.sin(x*Math.PI*1.8)*.07*x)}g.computeVertexNormals();return g})()
 };
 const MC = {};
@@ -205,13 +206,41 @@ function wheels(o,list,x,y,d,w){for(const z of list)for(const s of[-1,1])o.push(
 function lightbar(o,y,z,w=1.2){o.push(P(G.box,M('#e02020',{e:1}),[-w/4,y,z],[w/2,.12,.26]),P(G.box,M('#1f4fe0',{e:1}),[w/4,y,z],[w/2,.12,.26]));return o}
 function lamps(o,x,y,zf,zr){for(const s of[-1,1])o.push(P(G.box,M('#fffbe6',{e:1}),[s*x,y,zf],[.32,.1,.03]),P(G.box,M('#c01818',{e:1}),[s*x,y,zr],[.22,.14,.03]));return o}
 const PICK={fluor:{b:'#eef1f4',st:'#c8f000',st2:'#1c3c8c',lb:1},negro:{b:'#141619',lb:1,m:.4},blanco:{b:'#eceff2'},gris:{b:'#7c838c',m:.4}};
-function pickup(v){
+/* Ploteo institucional del móvil flúor */
+const FL='#c8f000',AZ='#14287a',LV={};
+function cvs(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]}
+function shield(x,cx,cy,r){x.fillStyle='#c9ced6';x.strokeStyle='#14287a';x.lineWidth=r*.12;x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r*.85,cy-r*.55);x.lineTo(cx+r*.75,cy+r*.45);x.lineTo(cx,cy+r);x.lineTo(cx-r*.75,cy+r*.45);x.lineTo(cx-r*.85,cy-r*.55);x.closePath();x.fill();x.stroke();
+  x.fillStyle='#14287a';x.beginPath();x.arc(cx,cy,r*.32,0,7);x.fill()}
+function sideTex(num,frontRight){
+  const W=1060,H=128,[c,x]=cvs(W,H),X=f=>frontRight?W*(1-f):W*f,fy=H*.6;
+  x.fillStyle='#f4f6f8';x.fillRect(0,0,W,H);
+  x.fillStyle=FL;const a=X(.08),b=X(1);x.fillRect(Math.min(a,b),0,Math.abs(b-a),fy);
+  const sq=H*.09;for(let i=0,f0=X(.26),f1=X(1),x0=Math.min(f0,f1),x1=Math.max(f0,f1);x0+i*sq<x1;i++)for(let r=0;r<2;r++){x.fillStyle=(i+r)%2?'#111':'#f4f6f8';x.fillRect(x0+i*sq,fy+r*sq,sq+.5,sq+.5)}
+  x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';
+  x.font=`700 ${H*.42}px "Barlow Condensed",sans-serif`;x.fillText('POLICIA',X(.56),H*.33);
+  x.font=`700 ${H*.26}px "Barlow Condensed",sans-serif`;x.fillText(num,X(.15),H*.3);x.fillText('✆911',X(.9),H*.3);
+  x.font=`600 ${H*.13}px "Barlow Condensed",sans-serif`;x.fillText('MINISTERIO DE SEGURIDAD · GOBIERNO DE TUCUMÁN',X(.56),H*.86);
+  shield(x,X(.36),H*.32,H*.22);return c}
+function liv(num){
+  if(LV[num])return LV[num];const tx=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.MeshStandardMaterial({map:t,roughness:.4,metalness:.1})};
+  let[c,x]=cvs(512,300);x.fillStyle='#f4f6f8';x.fillRect(0,0,512,300);x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';x.font='700 110px "Barlow Condensed",sans-serif';x.fillText('POLICIA',256,160);const hood=tx(c);
+  [c,x]=cvs(512,150);x.fillStyle=AZ;x.fillRect(0,0,512,150);x.fillStyle='#fff';x.textBaseline='middle';x.font='700 54px "Barlow Condensed",sans-serif';x.textAlign='left';x.fillText('✆911',24,105);x.textAlign='right';x.fillText(num,488,105);
+  x.textAlign='center';x.font='600 26px "Barlow Condensed",sans-serif';x.fillText('GOBIERNO DE TUCUMÁN',300,38);shield(x,90,42,30);const tail=tx(c);
+  return LV[num]={r:tx(sideTex(num,true)),l:tx(sideTex(num,false)),hood,tail};
+}
+function pickup(v,it){
   const c=PICK[v]||PICK.blanco,bm=M(c.b,{r:.35,m:c.m??.2}),o=[];
-  o.push(P(G.box,bm,[0,.76,0],[1.9,.66,5.3]),P(G.box,GLASS(),[0,1.38,-.35],[1.76,.6,2.5]),P(G.box,bm,[0,1.7,-.35],[1.8,.08,2.3]),
-    P(G.box,bm,[-.91,1.22,1.55],[.08,.34,2.1]),P(G.box,bm,[.91,1.22,1.55],[.08,.34,2.1]),P(G.box,bm,[0,1.22,2.6],[1.9,.34,.08]),
-    P(G.box,M('#1a1a1a'),[0,.5,-2.68],[1.95,.22,.12]),P(G.box,M('#1a1a1a'),[0,.5,2.68],[1.95,.22,.12]));
-  if(c.st)o.push(P(G.box,M(c.st,{r:.4}),[0,.86,0],[1.92,.2,4.9]),P(G.box,M(c.st2,{r:.4}),[0,.68,0],[1.92,.08,4.9]));
-  if(c.lb)lightbar(o,1.8,-.7);
+  o.push(P(G.box,bm,[0,.76,0],[1.9,.66,5.3]),P(G.box,GLASS(),[0,1.38,-.2],[1.76,.6,2.7]),P(G.box,bm,[0,1.7,-.2],[1.8,.08,2.5]),
+    P(G.box,bm,[0,1.38,-.2],[1.79,.6,.08]),
+    P(G.box,bm,[-.91,1.22,1.9],[.08,.34,1.4]),P(G.box,bm,[.91,1.22,1.9],[.08,.34,1.4]),P(G.box,v==='fluor'?M(AZ):bm,[0,1.2,2.6],[1.9,.38,.08]),
+    P(G.box,M('#1a1a1a'),[0,.5,-2.68],[1.95,.22,.12]),P(G.box,M('#1a1a1a'),[0,.5,2.68],[1.95,.22,.12]),P(G.box,M('#222'),[0,.85,-2.66],[1.1,.3,.04]));
+  if(v==='fluor'){const L=liv(String(it?.num||'1825'));
+    o.push(P(G.pl,L.r,[.956,.78,0],[5.3,.64,1],[0,Math.PI/2,0]),P(G.pl,L.l,[-.956,.78,0],[5.3,.64,1],[0,-Math.PI/2,0]),
+      P(G.pl,L.hood,[0,1.096,-2.1],[1.7,1.0,1],[-Math.PI/2,0,Math.PI]),P(G.pl,L.tail,[0,1.2,2.645],[1.86,.36,1]),
+      P(G.box,M(FL,{r:.4}),[-.9,1.42,1.18],[.02,.55,.06]),P(G.box,M(FL,{r:.4}),[.9,1.42,1.18],[.02,.55,.06]));
+    o.push(P(G.box,M('#1f4fe0',{e:1}),[0,1.8,-.6],[1.3,.12,.26]),P(G.box,M('#111'),[0,1.75,-.6],[1.34,.04,.3]));
+  }else if(c.lb)lightbar(o,1.8,-.7);
+  if(c.st&&v!=='fluor')o.push(P(G.box,M(c.st,{r:.4}),[0,.86,0],[1.92,.2,4.9]),P(G.box,M(c.st2,{r:.4}),[0,.68,0],[1.92,.08,4.9]));
   lamps(o,.62,.92,-2.66,2.66);return wheels(o,[-1.65,1.65],.86,.39,.78,.28);
 }
 function van(v){
@@ -307,7 +336,7 @@ const T={
   abanderado:{n:'Abanderado',vars:{argentina:'Bandera argentina',policia:'Bandera policial'},size:[1.6,.5],sp:[2,2],k:'pol',make:abanderado},
   binomio:{n:'Binomio K9',size:[1.4,.9],sp:[2,2],k:'k9',make:()=>[...shift(person('tactico'),-.4,0,0),...shift(dog(),.4,0,0)]},
   perro:{n:'Can',size:[.4,1],sp:[1.2,1.5],k:'can',make:dog},
-  camioneta:{n:'Camioneta',vars:{fluor:'Policial flúor',negro:'Policial negra',blanco:'Blanca',gris:'Gris'},size:[2,5.4],sp:[3.4,7],k:'veh',make:pickup},
+  camioneta:{n:'Camioneta',vars:{fluor:'Policial flúor',negro:'Policial negra',blanco:'Blanca',gris:'Gris'},size:[2,5.4],sp:[3.4,7],k:'veh',make:(v,it)=>pickup(v,it)},
   trafic:{n:'Trafic / Combi',vars:{policial:'Policial',blanco:'Combi blanca',ambulancia:'Ambulancia'},size:[2.1,5.2],sp:[3.4,7],k:'veh',make:van},
   camion:{n:'Camión',vars:{infanteria:'Infantería',jaula:'Camión jaula',carga:'Carga'},size:[2.6,8.8],sp:[4.2,11],k:'veh',make:truck},
   moto:{n:'Moto',vars:{policial_conductor:'Policial con motorista',policial:'Policial sin conductor',civil:'Particular'},size:[.8,2.1],sp:[1.6,3],k:'moto',make:moto},
@@ -528,6 +557,7 @@ function renderProps(){
   <div class="row2"><div class="f"><label for="pLf">Fuente</label><select id="pLf">${FONTS.map(f=>`<option${f===(it.lf||'Barlow Condensed')?' selected':''}>${f}</option>`).join('')}</select></div><div class="f"><label for="pLz">Tamaño (%)</label><input id="pLz" type="number" min="30" max="300" step="10" value="${it.lz||100}"></div></div>
   <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:8px"><input id="pLn" type="checkbox" ${it.ln?'checked':''} style="width:20px;height:20px">Sin fondo (solo letras)</label>
   <button class="btn" id="pLall" style="width:100%;justify-content:center">Aplicar este aspecto a todos los rótulos</button></details>`}
+  ${it.t==='camioneta'&&it.v==='fluor'?`<div class="f"><label for="pNum">N° de móvil (ploteo)</label><input id="pNum" value="${esc(it.num||'1825')}" maxlength="6"></div>`:''}
   ${hasR&&!ru&&!sec?`<div class="f"><label for="pOrd">Orden en desfile (0 = no desfila)</label><input id="pOrd" type="number" min="0" step="1" value="${it.ord||0}"></div>`:''}
   <div class="acts"><button class="btn" id="pDup">Duplicar</button>${ru||sec?'':'<button class="btn" id="pPov">Ver desde aquí</button>'}<button class="btn" id="pFoc">Centrar</button><button class="btn dng" id="pDel">Eliminar</button></div>`;
   p.style.display='block';
@@ -563,6 +593,7 @@ function renderProps(){
   $('#pPts')?.addEventListener('click',()=>{placing=rutaKey;drawRoute=it;select(null);markCat()});
   $('#pUndoPt')?.addEventListener('click',()=>{if(it.pts.length>2){it.pts.pop();build(it);selVis(objs.get(it.id),true);commit();renderProps()}});
   $('#pPov')?.addEventListener('click',()=>verDesde(it));
+  $('#pNum')?.addEventListener('change',e=>up(i=>i.num=e.target.value.trim().slice(0,6)||'1825'));
   $('#pDup').onclick=dup;$('#pDel').onclick=del;$('#pFoc').onclick=()=>{controls.target.set(it.x,0,it.z);camera.position.set(it.x+25,30,it.z+35)};
 }
 function rot(a){const it=cur();if(!it)return;it.r=((it.r+a+540)%360)-180;objs.get(it.id).rotation.y=-it.r*D2R;renderProps();commit()}
