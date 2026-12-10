@@ -11,6 +11,13 @@ Editor web para armar en 3D el croquis de un dispositivo policial en un acto, so
 - **Plano:** cambia la foto aérea y la escala (metros por píxel).
 - **Exportar:** PNG con título y recuento, y el croquis en `.json` para volver a abrirlo.
 
+## Vistas
+- **3D / Planta:** cámara libre o vista cenital.
+- **Croquis 2D:** plano para imprimir con título, fase, norte, escala gráfica, rótulos y referencias; sobre el plano o con fondo blanco.
+- **Vistas:** guardá posiciones de cámara con nombre y «Ver desde el palco». En cada elemento, «Ver desde aquí» pone la cámara a la altura de una persona.
+- **Recorrido de desfile:** dibujalo punto por punto (Enter o doble clic para terminar). Cada elemento tiene «Orden en desfile»; «Reproducir desfile» los hace avanzar en orden, con velocidad y separación configurables.
+- **Fases del acto:** pestañas abajo a la izquierda (Concentración, Acto, Desfile…). Cada fase guarda su propia disposición; «+ Fase» copia la actual.
+
 ## Plano base (botón «Plano»)
 - **Satélite real (gratis):** imagen de Esri del lugar buscado. Es la opción por defecto.
 - **Google 3D fotorrealista:** edificios, árboles y relieve en 3D. Requiere una clave de Google Maps con «Map Tiles API» habilitada. La clave se guarda solo en el navegador.
