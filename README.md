@@ -18,6 +18,12 @@ Editor web para armar en 3D el croquis de un dispositivo policial en un acto, so
 - **Recorrido de desfile:** dibujalo punto por punto (Enter o doble clic para terminar). Cada elemento tiene «Orden en desfile»; «Reproducir desfile» los hace avanzar en orden, con velocidad y separación configurables.
 - **Fases del acto:** pestañas abajo a la izquierda (Concentración, Acto, Desfile…). Cada fase guarda su propia disposición; «+ Fase» copia la actual.
 
+## Compartir en modo consulta (solo lectura)
+1. Con el croquis terminado, tocá **Compartir** y descargá el archivo `.json`.
+2. Subilo a la carpeta `croquis/` de este repositorio (Add file → Upload files).
+3. El link queda así: `https://sergioponce88.github.io/DISPOSITIVOPOLICIAL2027/?ver=NOMBRE`
+   (NOMBRE es el nombre del archivo sin `.json`). Quien lo abra ve el croquis, puede girar la cámara, cambiar de fase, ver el desfile y sacar el Croquis 2D, pero no puede modificarlo.
+
 ## Plano base (botón «Plano»)
 - **Satélite real (gratis):** imagen de Esri del lugar buscado. Es la opción por defecto.
 - **Google 3D fotorrealista:** edificios, árboles y relieve en 3D. Requiere una clave de Google Maps con «Map Tiles API» habilitada. La clave se guarda solo en el navegador.

@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 21:00</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 21:10</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -47,6 +47,8 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
     <button class="btn" id="bPlano">Plano</button>
     <button class="btn" id="bExp">Exportar</button>
     <button class="btn" id="bAbrir">Abrir</button>
+    <button class="btn" id="bShare">Compartir</button>
+    <button class="btn" id="bDes" style="display:none">Ver desfile</button>
     <button class="btn dng" id="bNuevo">Nuevo</button>
   </div>
 </header>
@@ -54,6 +56,9 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 <style>
 #view{position:fixed;inset:54px 0 0 248px}
 #view canvas{display:block;width:100%;height:100%;touch-action:none}
+body.ro aside,body.ro #props,body.ro #bUndo,body.ro #bPlano,body.ro #bExp,body.ro #bAbrir,body.ro #bNuevo,body.ro #bShare,body.ro #fases [data-f="+"],body.ro .ed{display:none!important}
+body.ro #view{left:0;bottom:0}body.ro #evento{pointer-events:none}
+#roBar{display:none;position:absolute;left:10px;top:10px;background:#0f1b33e6;border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:5px 10px;font:600 14px Barlow;pointer-events:none}body.ro #roBar{display:block}
 #fases{position:absolute;left:10px;bottom:10px;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 260px)}
 #fases .btn{height:32px;font-size:14px}
 #player{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);display:none;gap:6px;align-items:center;background:#0f1b33ee;border:1px solid var(--gold);border-radius:12px;padding:8px 10px;white-space:nowrap}
@@ -74,7 +79,7 @@ aside h2:first-child{margin-top:4px}
 #cuenta b{font:700 18px 'Barlow Condensed';color:var(--gold)}
 </style>
 <aside id="pal"><div id="cats"></div><div id="cuenta"></div></aside>
-<div id="view"><div id="load">Cargando escena 3D…</div><div id="hint"></div><div id="fases"></div><div id="player"></div><div id="attr"></div></div>
+<div id="view"><div id="load">Cargando escena 3D…</div><div id="hint"></div><div id="roBar">Modo consulta · solo lectura</div><div id="fases"></div><div id="player"></div><div id="attr"></div></div>
 
 <style>
 #props{position:fixed;right:12px;top:66px;width:290px;max-height:calc(100% - 80px);overflow-y:auto;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;z-index:4;display:none;box-shadow:0 10px 30px #0008}
@@ -117,6 +122,7 @@ const D2R = Math.PI/180;
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- Plano base ---------- */
+const RO=new URLSearchParams(location.search).get('ver');if(RO)document.body.classList.add('ro');
 const plano = {src:'assets/plano-palacio-deportes.jpg', px:[1600,582], mpp:0.3};
 const base = {mode:'foto', lat:-26.8280, lon:-65.1863, size:700};
 const ESM='https://esm.sh/3d-tiles-renderer@0.5.4/';
@@ -641,7 +647,7 @@ function renderCount(){const c=counts();$('#cuenta').innerHTML=[['Efectivos',c.p
 /* ---------- Historial y guardado ---------- */
 const hist=[];
 const snap=()=>{phases[fase].items=items;return JSON.stringify({v:3,evento:$('#evento').value,base:{...base},phases,fase,views})};
-function commit(){hist.push(snap());if(hist.length>60)hist.shift();try{localStorage.setItem('croquis3d',hist.at(-1))}catch(e){}renderCount()}
+function commit(){if(RO){renderCount();updDes();return}updDes();hist.push(snap());if(hist.length>60)hist.shift();try{localStorage.setItem('croquis3d',hist.at(-1))}catch(e){}renderCount()}
 function load(json){
   const d=typeof json==='string'?JSON.parse(json):json;stopDes();
   phases=(d.phases||[{n:'Acto',items:d.items||[]}]).map(p=>({n:p.n||'Fase',items:(p.items||[]).filter(i=>T[i.t])}));fase=Math.min(d.fase||0,phases.length-1);items=phases[fase].items;views=d.views||[];
@@ -768,6 +774,7 @@ function pickLabel(e){if(!showLbl)return null;setPtr(e);const ls=[];objs.forEach
 function openCartel(){const d=$('#pCart');if(d){d.open=true;d.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 const cv=renderer.domElement;
 cv.addEventListener('pointerdown',e=>{
+  if(RO)return;
   if(e.button!==0)return;down={x:e.clientX,y:e.clientY};
   if(placing)return;
   if(sel!==null){setPtr(e);const rg=objs.get(sel)?.getObjectByName('rot');if(rg&&ray.intersectObject(rg,true).length){rotDrag=true;controls.enabled=false;cv.setPointerCapture(e.pointerId);return}}
@@ -781,6 +788,7 @@ cv.addEventListener('pointermove',e=>{
 });
 cv.addEventListener('dblclick',()=>{if(drawRoute)endRoute()});
 cv.addEventListener('pointerup',e=>{
+  if(RO)return;
   if(rotDrag){rotDrag=false;controls.enabled=true;cv.style.cursor='';down=null;commit();return}
   const wasDrag=drag;drag=null;controls.enabled=true;
   if(wasDrag){if(wasDrag.moved){commit();renderProps()}down=null;return}
@@ -797,6 +805,7 @@ cv.addEventListener('pointerup',e=>{
   select(pickItem(e));
 });
 addEventListener('keydown',e=>{
+  if(RO){if(e.key==='Escape'&&pov)vista(false);return}
   if(e.target.matches('input,select,textarea'))return;
   if(e.key==='Escape'||(e.key==='Enter'&&drawRoute)){const dr=drawRoute;endRoute();placing=null;markCat();if(pov)vista(false);if(!dr)select(null)}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
@@ -917,9 +926,9 @@ function verDesde(it){
 $('#bVistas').onclick=()=>{
   const palcos=items.filter(i=>i.t==='palco');
   openM(`<h3>Vistas</h3>${palcos.length?`<div class="acts" style="margin-bottom:10px">${palcos.map(p=>`<button class="btn" data-pal="${p.id}">Ver desde ${esc(p.label||'el palco')}</button>`).join('')}</div>`:''}
-  <p>Guardá la posición actual de la cámara para volver a ella con un clic.</p>
-  <div style="display:flex;gap:6px;margin-bottom:12px"><input id="vN" class="f" style="flex:1;height:38px;background:#0b1426;border:1px solid var(--line);border-radius:6px;padding:0 9px" placeholder="Ej.: Vista general, Ingreso autoridades"><button class="btn on" id="vSave">Guardar vista actual</button></div>
-  <div id="vList">${views.length?views.map((v,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn" style="flex:1;justify-content:flex-start" data-go="${i}">${esc(v.n)}</button><button class="btn dng" data-del="${i}" aria-label="Borrar vista">Borrar</button></div>`).join(''):'<p>Todavía no hay vistas guardadas.</p>'}</div>
+  <p class="ed">Guardá la posición actual de la cámara para volver a ella con un clic.</p>
+  <div class="ed" style="display:flex;gap:6px;margin-bottom:12px"><input id="vN" class="f" style="flex:1;height:38px;background:#0b1426;border:1px solid var(--line);border-radius:6px;padding:0 9px" placeholder="Ej.: Vista general, Ingreso autoridades"><button class="btn on" id="vSave">Guardar vista actual</button></div>
+  <div id="vList">${views.length?views.map((v,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn" style="flex:1;justify-content:flex-start" data-go="${i}">${esc(v.n)}</button><button class="btn dng ed" data-del="${i}" aria-label="Borrar vista">Borrar</button></div>`).join(''):(RO?'':'<p>Todavía no hay vistas guardadas.</p>')}</div>
   <div class="acts" style="margin-top:8px"><button class="btn" data-x>Cerrar</button></div>`);
   $('#vSave').onclick=()=>{views.push({n:$('#vN').value.trim()||`Vista ${views.length+1}`,p:camera.position.toArray().map(v=>+v.toFixed(2)),q:controls.target.toArray().map(v=>+v.toFixed(2))});commit();$('#bVistas').click()};
   mbox.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const v=views[+b.dataset.go];vista(false);if(v.p[1]<4){pov=true;controls.minDistance=.3}goTo(v.p,v.q);closeM()});
@@ -937,7 +946,7 @@ $('#fases').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if
     <div class="acts"><button class="btn on" id="fCopy">Crear copiando «${esc(phases[fase].n)}»</button><button class="btn" id="fEmpty">Crear vacía</button><button class="btn" data-x>Cancelar</button></div>`);
     const mk=copy=>{phases[fase].items=items;const it=copy?structuredClone(items):[];phases.push({n:$('#fN').value.trim()||`Fase ${phases.length+1}`,items:it});closeM();const k=phases.length-1;fase=-1;switchFaseRaw(k)};
     $('#fCopy').onclick=()=>mk(true);$('#fEmpty').onclick=()=>mk(false);return}
-  const k=+f;if(k!==fase){switchFase(k);return}
+  const k=+f;if(k!==fase){switchFase(k);return}if(RO)return;
   openM(`<h3>Fase «${esc(phases[k].n)}»</h3><div class="f"><label for="fR">Nombre</label><input id="fR" value="${esc(phases[k].n)}"></div>
     <div class="acts"><button class="btn on" id="fOk">Guardar nombre</button>${phases.length>1?'<button class="btn dng" id="fDel">Borrar esta fase</button>':''}<button class="btn" data-x>Cerrar</button></div>`);
   $('#fOk').onclick=()=>{phases[k].n=$('#fR').value.trim()||phases[k].n;renderFases();commit();closeM()};
@@ -1003,6 +1012,32 @@ $('#b2d').onclick=()=>{
   select(null);show();
 };
 
+/* ---------- Compartir (modo consulta) ---------- */
+function updDes(){const r=items.find(i=>i.t==='ruta'&&(i.pts||[]).length>1);$('#bDes').style.display=r&&RO?'':'none'}
+$('#bDes').onclick=()=>{const r=items.find(i=>i.t==='ruta'&&(i.pts||[]).length>1);if(r)startDes(r)};
+const slug=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'croquis';
+$('#bShare').onclick=()=>{
+  const base0=location.origin+location.pathname;let nm=slug($('#evento').value);
+  const link=()=>`${base0}?ver=${nm}`;
+  openM(`<h3>Compartir en modo consulta</h3><p>Genera un link para que otros vean el croquis terminado desde la PC o el celular, sin poder modificarlo.</p>
+  <div class="f"><label for="shN">Nombre del croquis (sin espacios)</label><input id="shN" value="${esc(nm)}"></div>
+  <div class="f"><label>Link que vas a compartir</label><input id="shL" readonly value="${esc(link())}"></div>
+  <p><b>Pasos:</b> 1) Descargá el archivo. 2) Subilo a la carpeta <b>croquis</b> del repositorio en GitHub (Add file → Upload files), o mandáselo a Claude para que lo suba. 3) En 1 o 2 minutos el link ya muestra el croquis.</p>
+  <div class="acts"><a class="btn on" id="shD">Descargar ${esc(nm)}.json</a><button class="btn" id="shC">Copiar link</button><button class="btn" data-x>Cerrar</button></div>`);
+  const js=()=>snap();
+  const sync=()=>{nm=slug($('#shN').value);$('#shN').value=nm;$('#shL').value=link();const a=$('#shD');a.textContent=`Descargar ${nm}.json`;a.download=nm+'.json';a.href=URL.createObjectURL(new Blob([js()],{type:'application/json'}))};
+  $('#shN').addEventListener('change',sync);sync();
+  $('#shD').addEventListener('click',e=>{if(!dl)return;e.preventDefault();dl.save({filename:nm+'.json',data:js()}).catch(()=>{})});
+  $('#shC').onclick=async()=>{try{await navigator.clipboard.writeText(link());$('#shC').textContent='Copiado'}catch(e){$('#shL').select()}};
+};
+async function loadRO(){
+  msg('Cargando croquis…');
+  try{const r=await fetch(`croquis/${encodeURIComponent(slug(RO))}.json`,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();msg('');load(d);
+    renderCount();updDes();controls.target.set(0,0,0);if(base.mode==='foto')controls.target.set(...(([x,z])=>[x,0,z])(PX(640,350)));vista(false);
+    if(views[0]){const v=views[0];goTo(v.p,v.q)}}
+  catch(e){msg('');openM(`<h3>Croquis no encontrado</h3><p>No existe el croquis «${esc(RO)}» o todavía se está publicando. Probá de nuevo en un par de minutos.</p><div class="acts"><button class="btn" data-x>Cerrar</button></div>`)}
+}
+
 /* ---------- Ejemplo: croquis del Palacio de los Deportes ---------- */
 function demo(){
   if(base.mode!=='foto'){base.mode='foto';applyBase()}
@@ -1041,6 +1076,7 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(.1,clock.getDelta());
   renderer.render(scene,camera)});
 renderFases();
 document.fonts.ready.then(async()=>{
+  if(RO){$('#load').textContent='';return loadRO()}
   msg('');let saved=null;try{saved=localStorage.getItem('croquis3d')}catch(e){}
   if(saved){try{const d=JSON.parse(saved);load(d);hist.push(saved);controls.target.set(0,0,0);if(base.mode==='foto')controls.target.set(...(([x,z])=>[x,0,z])(PX(640,350)));vista(false);return}catch(e){}}
   base.mode='sat';msg('Buscando el Palacio de los Deportes…');
