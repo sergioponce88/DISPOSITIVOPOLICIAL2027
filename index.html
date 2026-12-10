@@ -560,7 +560,7 @@ function renderProps(){
   $('#pOrd')?.addEventListener('change',e=>up(i=>i.ord=Math.max(0,Math.round(+e.target.value||0)),false));
   $('#pPlay')?.addEventListener('click',()=>startDes(it));
   $('#pAuto')?.addEventListener('click',()=>{autoOrden(it);commit();$('#pAuto').textContent='Ordenado'});
-  $('#pPts')?.addEventListener('click',()=>{placing=rutaKey;drawRoute=it;markCat()});
+  $('#pPts')?.addEventListener('click',()=>{placing=rutaKey;drawRoute=it;select(null);markCat()});
   $('#pUndoPt')?.addEventListener('click',()=>{if(it.pts.length>2){it.pts.pop();build(it);selVis(objs.get(it.id),true);commit();renderProps()}});
   $('#pPov')?.addEventListener('click',()=>verDesde(it));
   $('#pDup').onclick=dup;$('#pDel').onclick=del;$('#pFoc').onclick=()=>{controls.target.set(it.x,0,it.z);camera.position.set(it.x+25,30,it.z+35)};
@@ -596,7 +596,7 @@ cv.addEventListener('pointerup',e=>{
   if(wasDrag){if(wasDrag.moved){commit();renderProps()}down=null;return}
   if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6){down=null;return}down=null;
   if(placing&&isRuta()){const p=groundAt(e);if(!p)return;
-    if(!drawRoute){drawRoute=add({t:'ruta',x:p.x,z:p.z,r:0,pts:[[0,0]],label:'Recorrido',w:6,vel:1.5,gap:8});select(drawRoute.id)}
+    if(!drawRoute){drawRoute=add({t:'ruta',x:p.x,z:p.z,r:0,pts:[[0,0]],label:'Recorrido',w:6,vel:1.5,gap:8});select(null)}
     else{const g=objs.get(drawRoute.id);g.updateMatrixWorld();const l=g.worldToLocal(new THREE.Vector3(p.x,g.position.y,p.z));drawRoute.pts.push([+l.x.toFixed(2),+l.z.toFixed(2)]);build(drawRoute);selVis(objs.get(drawRoute.id),true)}
     markCat();return}
   if(placing){const p=groundAt(e);if(!p)return;const [ci,ii]=placing.split('.').map(Number),c=CATS[ci][1][ii];
@@ -688,7 +688,7 @@ function rutaWorld(r){const g=objs.get(r.id);g.updateMatrixWorld();return r.pts.
 const NODES=new Set(['ruta','sector','palco','valla','cono','carpa','bandera']);
 function autoOrden(r){const p0=rutaWorld(r)[0];items.filter(i=>!NODES.has(i.t)).sort((a,b)=>Math.hypot(a.x-p0.x,a.z-p0.z)-Math.hypot(b.x-p0.x,b.z-p0.z)).forEach((i,k)=>i.ord=k+1)}
 function startDes(r){
-  stopDes();const P=rutaWorld(r),cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+P[i].distanceTo(P[i-1]));
+  stopDes();if((r.pts||[]).length<2){openM(`<h3>Recorrido incompleto</h3><p>Marcá al menos dos puntos: elegí el recorrido y tocá «Agregar puntos».</p><div class="acts"><button class="btn" data-x>Entendido</button></div>`);return}const P=rutaWorld(r),cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+P[i].distanceTo(P[i-1]));
   let parts=items.filter(i=>i.ord>0&&i.t!=='ruta').sort((a,b)=>a.ord-b.ord);
   if(!parts.length){autoOrden(r);parts=items.filter(i=>i.ord>0&&i.t!=='ruta').sort((a,b)=>a.ord-b.ord);commit()}
   let off=0;const gap=r.gap??8;parts=parts.map(it=>{const dep=(objs.get(it.id).userData.dims||[1,1])[1],o={it,off,dep};off+=dep+gap;return o});
