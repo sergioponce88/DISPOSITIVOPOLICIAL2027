@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 18:10</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 18:20</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -378,7 +378,7 @@ const T={
 };
 const CATS=[
   ['PERSONAL',[['persona','policia',1,1,'Efectivo','#2b3f66'],['persona','policia',4,10,'Formación','#2b3f66'],['persona','tactico',4,8,'Infantería','#1f2226'],['abanderado','argentina',1,5,'Abanderados','#74acdf'],['binomio',null,1,1,'Binomio K9','#6b4a2a'],['banda','mixta',6,8,'Banda de música','#7d1b22'],['banda','director',1,1,'Tambor mayor','#d9b44a'],['civil','autoridad',1,1,'Autoridad','#2a2b30'],['civil','civil',5,12,'Público','#5d7fa3']]],
-  ['VEHÍCULOS',[['camioneta','fluor',1,1,'Camioneta flúor','#c8f000'],['camioneta','negro',1,1,'Camioneta negra','#141619'],['trafic','policial',1,1,'Trafic','#eef1f4'],['trafic','ambulancia',1,1,'Ambulancia','#c81e1e'],['camion','infanteria',1,1,'Camión infantería','#23314f'],['camion','jaula',1,1,'Camión jaula','#6d747d'],['moto','policial_conductor',1,1,'Moto','#eef1f4'],['bici','policial',1,1,'Bicicleta','#1c3c8c']]],
+  ['VEHÍCULOS',[['camioneta','fluor',1,1,'Camioneta flúor','#c8f000'],['camioneta','negro',1,1,'Camioneta negra','#141619'],['trafic','policial',1,1,'Trafic','#eef1f4'],['trafic','ambulancia',1,1,'Ambulancia','#c81e1e'],['camion','infanteria',1,1,'Camión infantería','#23314f'],['camion','jaula',1,1,'Camión jaula','#6d747d'],['moto','policial_conductor',1,1,'Moto','#eef1f4'],['moto','policial_conductor',2,5,'Formación de motos','#c8f000'],['bici','policial',1,1,'Bicicleta','#1c3c8c']]],
   ['LOGÍSTICA',[['palco',null,1,1,'Palco','#3a3f4a'],['bandera','argentina',1,1,'Mástil','#74acdf'],['valla',null,1,6,'Vallado','#9aa2ab'],['cono',null,1,5,'Conos','#ff6a13'],['carpa','policial',1,1,'Carpa','#14234a'],['perro',null,1,1,'Can suelto','#6b4a2a']]],
   ['CROQUIS',[['sector',null,1,1,'Sector rotulado','#1e2bd6'],['ruta',null,1,1,'Recorrido de desfile','#ffd24a']]]
 ];
@@ -457,10 +457,11 @@ async function geocode(q){const r=await fetch('https://nominatim.openstreetmap.o
 /* ---------- Ítems ---------- */
 let items=[],sel=null,placing=null,showLbl=true,uid=1,phases=[{n:'Acto',items}],fase=0,views=[],drawRoute=null,des=null,pov=false,tween=null;
 const objs=new Map();
+const NU=it=>Math.min(it.n||1e9,(it.rows||1)*(it.cols||1));
 function unitPositions(it){
   const t=T[it.t],out=[],r=it.rows||1,c=it.cols||1,sx=it.sx??t.sp[0],sz=it.sz??t.sp[1];
   for(let i=0;i<r;i++)for(let j=0;j<c;j++){const m=new THREE.Matrix4().makeRotationY(-(it.ua||0)*D2R);m.setPosition((j-(c-1)/2)*sx,0,(i-(r-1)/2)*sz);out.push(m)}
-  return out;
+  return it.n?out.slice(0,it.n):out;
 }
 const FONTS=['Barlow Condensed','Oswald','Anton','Roboto','Roboto Slab','Arial'];
 function textCanvas(txt,bg='#1e2bd6',fg='#fff',fs=46,ff='Barlow Condensed'){
@@ -524,7 +525,7 @@ const rebuildAll=()=>{objs.forEach(g=>scene.remove(g));objs.clear();items.forEac
 /* ---------- Recuento ---------- */
 function counts(){
   const c={pol:0,civ:0,veh:0,moto:0,bici:0,can:0};
-  for(const it of items){const t=T[it.t],n=(it.rows||1)*(it.cols||1);if(!t.k)continue;
+  for(const it of items){const t=T[it.t],n=NU(it);if(!t.k)continue;
     if(t.k==='k9'){c.pol+=n;c.can+=n}else if(t.k==='moto'){c.moto+=n;if(it.v.endsWith('conductor'))c.pol+=n}
     else if(t.k==='bici'){c.bici+=n;if(it.v!=='civil')c.pol+=n}else if(t.k==='civ'){c.civ+=n}else c[t.k]+=n}
   return c;
@@ -576,7 +577,9 @@ function renderProps(){
   <div class="row2"><div class="f"><label for="pC">Color de fondo</label><input id="pC" type="color" value="${it.col||'#1e2bd6'}"></div><div class="f"><label for="pTc">Color de letra</label><input id="pTc" type="color" value="${it.tc||'#ffffff'}"></div></div>
   <div class="row2"><div class="f"><label for="pFf">Fuente</label><select id="pFf">${FONTS.map(f=>`<option${f===(it.ff||'Barlow Condensed')?' selected':''} style="font-family:'${f}'">${f}</option>`).join('')}</select></div>
   <div class="f"><label for="pFz">Tamaño de letra (%)</label><input id="pFz" type="number" min="20" max="300" step="10" value="${it.fz||100}"></div></div>`:
-  `<div class="row2"><div class="f"><label for="pRo">Filas</label><input id="pRo" type="number" min="1" max="40" value="${it.rows}"></div><div class="f"><label for="pCo">Columnas</label><input id="pCo" type="number" min="1" max="60" value="${it.cols}"></div></div>
+  `<div class="f"><label for="pN">Cantidad total</label><input id="pN" type="number" min="1" max="2400" value="${NU(it)}"></div>
+  <p style="margin:-4px 0 8px;font-size:13px;color:var(--mut)">Escribí la cantidad (por ejemplo 13 motos) y se acomodan en filas según las columnas.</p>
+  <div class="row2"><div class="f"><label for="pRo">Filas</label><input id="pRo" type="number" min="1" max="40" value="${it.rows}"></div><div class="f"><label for="pCo">Columnas</label><input id="pCo" type="number" min="1" max="60" value="${it.cols}"></div></div>
   <div class="row2"><div class="f"><label for="pSx">Separación lateral (m)</label><input id="pSx" type="number" step=".1" min=".3" value="${it.sx??t.sp[0]}"></div><div class="f"><label for="pSz">Entre filas (m)</label><input id="pSz" type="number" step=".1" min=".3" value="${it.sz??t.sp[1]}"></div></div>
   <div class="row2"><div class="f"><label for="pUa">Giro de cada unidad</label><select id="pUa">${[0,45,90,-45,180].map(a=>`<option value="${a}"${a==it.ua?' selected':''}>${a}°</option>`).join('')}</select></div><div class="f"><label for="pE">Elevación (m)</label><input id="pE" type="number" step=".1" min="0" value="${it.e||0}"></div></div>`}
   ${['moto','bici'].includes(it.t)?`<div class="row2"><div class="f"><label for="pMc">${it.t==='moto'?'Color principal (tanque)':'Color de la bicicleta'}</label><input id="pMc" type="color" value="${it.mc||(it.t==='moto'?(it.v.startsWith('policial')?'#c8f000':'#262a30'):(it.v==='civil'?'#aa3333':'#1c3c8c'))}"></div>${it.t==='moto'?`<div class="f"><label for="pMc2">Color secundario (frente)</label><input id="pMc2" type="color" value="${it.mc2||(it.v.startsWith('policial')?'#0f1f5c':'#1c1c1c')}"></div>`:''}</div>`:''}
@@ -605,7 +608,8 @@ function renderProps(){
   $('#pR').addEventListener('input',e=>{it.r=+e.target.value;$('#pRv').textContent=it.r+'°';objs.get(it.id).rotation.y=-it.r*D2R});
   $('#pR').addEventListener('change',commit);
   p.querySelectorAll('[data-rot]').forEach(b=>b.onclick=()=>rot(+b.dataset.rot));
-  num('#pRo','rows',1);num('#pCo','cols',1);num('#pSx','sx',.3);num('#pSz','sz',.3);num('#pE','e',0);num('#pW','w',1);num('#pD','d',1);
+  for(const[id,k]of[['#pRo','rows'],['#pCo','cols']])$(id)?.addEventListener('change',e=>{up(i=>{i[k]=Math.max(1,Math.round(+e.target.value||1));delete i.n});renderProps()});
+  $('#pN')?.addEventListener('change',e=>{const N=Math.max(1,Math.min(2400,Math.round(+e.target.value||1)));up(i=>{if(N<=(i.cols||1)){i.rows=1;i.cols=N}else i.rows=Math.ceil(N/(i.cols||1));i.n=N===i.rows*i.cols?undefined:N;if(i.n===undefined)delete i.n});renderProps()});num('#pSx','sx',.3);num('#pSz','sz',.3);num('#pE','e',0);num('#pW','w',1);num('#pD','d',1);
   $('#pUa')?.addEventListener('change',e=>up(i=>i.ua=+e.target.value));
   $('#pC')?.addEventListener('change',e=>up(i=>i.col=e.target.value));
   $('#pTc')?.addEventListener('change',e=>up(i=>i.tc=e.target.value));
@@ -866,7 +870,7 @@ function croquis2D(fondo){
   const k=counts();x.textAlign='right';x.font='600 28px Barlow';x.fillText(`Efectivos: ${k.pol} · Móviles: ${k.veh} · Motos: ${k.moto} · Bicicletas: ${k.bici} · Canes: ${k.can}`,W-90,fy+68);
   const refs=items.filter(i=>lblText(i)&&!['ruta'].includes(i.t)),cols=3,cw=(W-120)/cols,per=Math.ceil(refs.length/cols)||1,rh=Math.min(40,300/per);
   x.textAlign='left';refs.forEach((it,i)=>{const col=Math.floor(i/per),row=i%per,tx=60+col*cw,ty=fy+120+row*rh;
-    const n=(it.rows||1)*(it.cols||1),T0=T[it.t];x.fillStyle=it.t==='sector'?(it.col||'#1e2bd6'):(it.lb||'#1e2bd6');x.fillRect(tx,ty,26,Math.min(26,rh-6));
+    const n=NU(it),T0=T[it.t];x.fillStyle=it.t==='sector'?(it.col||'#1e2bd6'):(it.lb||'#1e2bd6');x.fillRect(tx,ty,26,Math.min(26,rh-6));
     x.fillStyle='#1b2333';x.font=`600 ${Math.min(26,rh-8)}px Barlow`;let tt=`${[it.label,tucTxt(it.tuc),it.chofer].filter(Boolean).join(' · ')} — ${T0.n}${T0.k&&n>1?` (${n})`:''}`;while(x.measureText(tt).width>cw-50&&tt.length>8)tt=tt.slice(0,-2);x.fillText(tt,tx+36,ty+Math.min(22,rh-10))});
   x.fillStyle='#8a6d3b';x.textAlign='center';x.font='500 24px Barlow';x.fillText('Escala gráfica aproximada · Elaborado con Croquis 3D',W/2,c.height-18);
   return c;
