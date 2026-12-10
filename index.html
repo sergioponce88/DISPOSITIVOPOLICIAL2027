@@ -370,6 +370,10 @@ async function applyBase(){
   }
   refreshYs();
 }
+const M_LAT=111320,geo=()=>base.mode!=='foto';
+const toLL=(x,z)=>[base.lat-z/M_LAT,base.lon+x/(M_LAT*Math.cos(base.lat*D2R))];
+const fromLL=(la,lo)=>[(lo-base.lon)*M_LAT*Math.cos(base.lat*D2R),-(la-base.lat)*M_LAT];
+function parseLL(t){const m=String(t).replace(/[()]/g,'').match(/-?\d+(?:[.,]\d+)?/g);if(!m||m.length<2)return null;const[a,b]=m.slice(0,2).map(v=>+v.replace(',','.'));return Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null}
 async function geocode(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const d=await r.json();if(!d[0])throw new Error('lugar no encontrado');return[+d[0].lat,+d[0].lon]}
 
 /* ---------- Ítems ---------- */
@@ -458,6 +462,11 @@ function renderProps(){
   <div class="f"><label for="pR">Orientación: <b id="pRv">${Math.round(it.r)}°</b></label><input type="range" id="pR" min="-180" max="180" value="${it.r}"></div>
   <p style="margin:-4px 0 6px;font-size:13px;color:var(--mut)">También podés girarlo arrastrando la manija amarilla sobre el plano.</p>
   <div class="acts" style="margin:-2px 0 10px"><button class="btn" data-rot="-45">−45°</button><button class="btn" data-rot="-5">−5°</button><button class="btn" data-rot="5">+5°</button><button class="btn" data-rot="45">+45°</button></div>
+  <div class="f"><label>Ubicación ${geo()?'(GPS)':'(metros desde el centro del plano)'}</label>
+  ${geo()?`<div style="display:flex;gap:6px"><input id="pLL" value="${toLL(it.x,it.z).map(v=>v.toFixed(6)).join(', ')}" placeholder="-26.828000, -65.186300" aria-label="Latitud, longitud"><a class="btn" id="pMap" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${toLL(it.x,it.z).map(v=>v.toFixed(6)).join(',')}">Ver</a></div>
+  <p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Pegá las coordenadas copiadas de Google Maps (clic derecho sobre el punto).</p>`:''}
+  <div class="row2" style="margin-top:6px"><input id="pX" type="number" step=".1" value="${it.x.toFixed(1)}" aria-label="Este (m)" title="Este (m)"><input id="pZ" type="number" step=".1" value="${(-it.z).toFixed(1)}" aria-label="Norte (m)" title="Norte (m)"></div>
+  <p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Izquierda: metros al este · Derecha: metros al norte</p></div>
   ${sec?`<div class="row2"><div class="f"><label for="pW">Ancho (m)</label><input id="pW" type="number" min="1" step="1" value="${it.w||20}"></div><div class="f"><label for="pD">Largo (m)</label><input id="pD" type="number" min="1" step="1" value="${it.d||8}"></div></div>
   <div class="f"><label for="pC">Color</label><input id="pC" type="color" value="${it.col||'#1e2bd6'}"></div>`:
   `<div class="row2"><div class="f"><label for="pRo">Filas</label><input id="pRo" type="number" min="1" max="40" value="${it.rows}"></div><div class="f"><label for="pCo">Columnas</label><input id="pCo" type="number" min="1" max="60" value="${it.cols}"></div></div>
@@ -469,6 +478,10 @@ function renderProps(){
   const num=(id,k,min=0)=>$(id)?.addEventListener('change',e=>up(i=>i[k]=Math.max(min,+e.target.value||min)));
   $('#pL').addEventListener('change',e=>up(i=>i.label=e.target.value.trim()));
   $('#pV')?.addEventListener('change',e=>up(i=>i.v=e.target.value));
+  const mv=(x,z)=>{it.x=x;it.z=z;objs.get(it.id).position.set(x,(it.e||0)+gy(x,z),z);commit();renderProps()};
+  $('#pLL')?.addEventListener('change',e=>{const ll=parseLL(e.target.value);if(!ll){e.target.style.borderColor='var(--red)';return}mv(...fromLL(...ll))});
+  $('#pX').addEventListener('change',e=>mv(+e.target.value||0,it.z));
+  $('#pZ').addEventListener('change',e=>mv(it.x,-(+e.target.value||0)));
   $('#pR').addEventListener('input',e=>{it.r=+e.target.value;$('#pRv').textContent=it.r+'°';objs.get(it.id).rotation.y=-it.r*D2R});
   $('#pR').addEventListener('change',commit);
   p.querySelectorAll('[data-rot]').forEach(b=>b.onclick=()=>rot(+b.dataset.rot));
@@ -504,7 +517,7 @@ cv.addEventListener('pointermove',e=>{
 cv.addEventListener('pointerup',e=>{
   if(rotDrag){rotDrag=false;controls.enabled=true;cv.style.cursor='';down=null;commit();return}
   const wasDrag=drag;drag=null;controls.enabled=true;
-  if(wasDrag){if(wasDrag.moved)commit();down=null;return}
+  if(wasDrag){if(wasDrag.moved){commit();renderProps()}down=null;return}
   if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6){down=null;return}down=null;
   if(placing){const p=groundAt(e);if(!p)return;const [ci,ii]=placing.split('.').map(Number),c=CATS[ci][1][ii];
     const o={t:c[0],v:c[1],rows:c[2],cols:c[3],x:p.x,z:p.z,r:placeRot,label:c[2]*c[3]>1?c[4]:''};
