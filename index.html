@@ -504,7 +504,7 @@ function build(it){
   }
   const ring=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w+1,.05,d+1)),new THREE.LineBasicMaterial({color:'#ffd24a'}));
   ring.position.set(cx,.15,cz);ring.visible=sel===it.id;ring.name='ring';g.add(ring);g.userData.dims=[w,d];
-  const hr=Math.max(.8,Math.min(5,Math.max(w,d)*.06)),hz=-(d/2+hr*2.2),hm=new THREE.MeshBasicMaterial({color:'#ffd24a',depthTest:false,transparent:true});
+  const hr=Math.max(.35,Math.min(5,Math.max(w,d)*.06)),hz=-(d/2+hr*2.2),hm=new THREE.MeshBasicMaterial({color:'#ffd24a',depthTest:false,transparent:true});
   const rh=new THREE.Group();rh.name='rot';rh.visible=sel===it.id;rh.renderOrder=11;
   const knob=new THREE.Mesh(G.sph,hm);knob.scale.setScalar(hr*1.6);knob.position.set(0,.6,hz);knob.renderOrder=11;
   const stick=new THREE.Mesh(G.box,hm);stick.scale.set(hr*.18,.05,Math.abs(hz)-hr*.8);stick.position.set(0,.6,hz/2-hr*.4);stick.renderOrder=11;
