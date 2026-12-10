@@ -159,8 +159,9 @@ const UNIF={
   civil:{s:'#5d7fa3',p:'#3a4a63'},
   civil2:{s:'#a35d5d',p:'#3b3b3b'}
 };
-function person(v,pose='pie'){
-  const u=UNIF[v]||UNIF.policia,sk=M('#c69a7a'),out=[];
+const OV=it=>{const o={};if(it?.uc)o.s=it.uc;if(it?.pc)o.p=it.pc;if(it?.hc)o.h=it.hc;return o};
+function person(v,pose='pie',ov={}){
+  const u={...(UNIF[v]||UNIF.policia),...ov},sk=M('#c69a7a'),out=[];
   const seat=pose==='sentado';
   if(!seat){
     out.push(P(G.box,M(u.p),[-.1,.45,0],[.16,.8,.18]),P(G.box,M(u.p),[.1,.45,0],[.16,.8,.18]),
@@ -265,7 +266,7 @@ const INS={
   director:()=>[P(G.cyl,M('#e8e8e8',{m:.5}),[.32,1.45,-.1],[.035,1.4,.035],[.2,0,0]),P(G.sph,GOLD(),[.32,2.12,-.24],[.12,.12,.12]),P(G.cyl,M('#f2f2f2'),[0,1.95,0],[.16,.2,.16])]
 };
 const MIX=['trompeta','trompeta','tambor','platillos','bombo','tuba'];
-const musico=k=>[...person('banda'),...INS[k]()];
+const musico=(k,it)=>[...person('banda','pie',OV(it)),...INS[k]()];
 
 /* ---------- Logística ---------- */
 function mastil(v){return[P(G.box,M('#9aa0a6'),[0,.15,0],[.6,.3,.6]),P(G.cyl,M('#c8ccd2',{m:.7,r:.3}),[0,4.15,0],[.1,8,.1]),P(G.sph,M('#c9a24a',{m:.8,r:.3}),[0,8.2,0],[.18,.18,.18]),P(G.flag,flagMat(v),[.05,7.2,0],[2.7,1.7,1])]}
@@ -295,8 +296,8 @@ function carpa(v){const o=[],r=M(v==='sanitaria'?'#f2f2f2':'#14234a',{r:.85,ds:1
 /* ---------- Catálogo ---------- */
 const UV={policia:'Uniforme azul',fluor:'Chaleco flúor',tactico:'Táctico / Infantería',rural:'Rural',bombero:'Bombero',banda:'Banda de música',cadete:'Cadete IESP'};
 const T={
-  persona:{n:'Efectivo policial',vars:UV,size:[.6,.4],sp:[1,1.2],k:'pol',make:v=>person(v)},
-  civil:{n:'Persona',vars:{civil:'Público',civil2:'Público (variante)',autoridad:'Autoridad'},size:[.6,.4],sp:[.9,1],k:'civ',make:v=>person(v)},
+  persona:{n:'Efectivo policial',vars:UV,size:[.6,.4],sp:[1,1.2],k:'pol',uni:1,make:(v,it)=>person(v,'pie',OV(it))},
+  civil:{n:'Persona',vars:{civil:'Público',civil2:'Público (variante)',autoridad:'Autoridad'},size:[.6,.4],sp:[.9,1],k:'civ',uni:1,make:(v,it)=>person(v,'pie',OV(it))},
   abanderado:{n:'Abanderado',vars:{argentina:'Bandera argentina',policia:'Bandera policial'},size:[1.6,.5],sp:[2,2],k:'pol',make:abanderado},
   binomio:{n:'Binomio K9',size:[1.4,.9],sp:[2,2],k:'k9',make:()=>[...shift(person('tactico'),-.4,0,0),...shift(dog(),.4,0,0)]},
   perro:{n:'Can',size:[.4,1],sp:[1.2,1.5],k:'can',make:dog},
@@ -305,7 +306,7 @@ const T={
   camion:{n:'Camión',vars:{infanteria:'Infantería',jaula:'Camión jaula',carga:'Carga'},size:[2.6,8.8],sp:[4.2,11],k:'veh',make:truck},
   moto:{n:'Moto',vars:{policial_conductor:'Policial con motorista',policial:'Policial sin conductor',civil:'Particular'},size:[.8,2.1],sp:[1.6,3],k:'moto',make:moto},
   bici:{n:'Bicicleta',vars:{policial:'Policial con ciclista',civil:'Sin ciclista'},size:[.6,1.8],sp:[1.2,2.6],k:'bici',make:bike},
-  banda:{n:'Banda de música',vars:{mixta:'Mixta (por filas)',trompeta:'Trompetas',tambor:'Tambores',bombo:'Bombos',platillos:'Platillos',tuba:'Tubas',director:'Tambor mayor'},size:[.7,.6],sp:[1.1,1.3],k:'pol',make:v=>musico(v==='mixta'?'trompeta':v),rowMake:(v,r)=>musico(v==='mixta'?MIX[r%MIX.length]:v)},
+  banda:{n:'Banda de música',vars:{mixta:'Mixta (por filas)',trompeta:'Trompetas',tambor:'Tambores',bombo:'Bombos',platillos:'Platillos',tuba:'Tubas',director:'Tambor mayor'},size:[.7,.6],sp:[1.1,1.3],k:'pol',uni:'banda',make:(v,it)=>musico(v==='mixta'?'trompeta':v,it),rowMake:(v,r,it)=>musico(v==='mixta'?MIX[r%MIX.length]:v,it)},
   palco:{n:'Palco',size:[13,6.6],sp:[14,8],make:palco},
   bandera:{n:'Mástil con bandera',vars:{argentina:'Argentina',policia:'Policial'},size:[3,1],sp:[3.5,3],make:mastil},
   valla:{n:'Valla',size:[2.5,.6],sp:[2.5,1.5],make:valla},
@@ -414,7 +415,7 @@ function build(it){
     m.position.y=.08;m.receiveShadow=true;m.userData.own=1;g.add(m);h=.2;
   }else{
     const ups=unitPositions(it),tm=new THREE.Matrix4(),cc=it.cols||1;
-    const sets=t.rowMake?Array.from({length:it.rows||1},(_,r)=>[t.rowMake(it.v,r),ups.slice(r*cc,(r+1)*cc)]):[[t.make(it.v),ups]];
+    const sets=t.rowMake?Array.from({length:it.rows||1},(_,r)=>[t.rowMake(it.v,r,it),ups.slice(r*cc,(r+1)*cc)]):[[t.make(it.v,it),ups]];
     for(const[parts,us]of sets)for(const p of parts){const im=new THREE.InstancedMesh(p.g,p.m,us.length);for(let i=0;i<us.length;i++)im.setMatrixAt(i,tm.multiplyMatrices(us[i],p.mx));im.castShadow=true;im.receiveShadow=true;g.add(im)}
     w=((it.cols||1)-1)*(it.sx??t.sp[0])+Math.max(t.size[0],t.size[1]);d=((it.rows||1)-1)*(it.sz??t.sp[1])+Math.max(t.size[0],t.size[1]);
     h=it.t==='palco'?5:it.t==='bandera'?8.4:it.t==='camion'?3.4:2.2;
@@ -488,6 +489,8 @@ function renderProps(){
   `<div class="row2"><div class="f"><label for="pRo">Filas</label><input id="pRo" type="number" min="1" max="40" value="${it.rows}"></div><div class="f"><label for="pCo">Columnas</label><input id="pCo" type="number" min="1" max="60" value="${it.cols}"></div></div>
   <div class="row2"><div class="f"><label for="pSx">Separación lateral (m)</label><input id="pSx" type="number" step=".1" min=".3" value="${it.sx??t.sp[0]}"></div><div class="f"><label for="pSz">Entre filas (m)</label><input id="pSz" type="number" step=".1" min=".3" value="${it.sz??t.sp[1]}"></div></div>
   <div class="row2"><div class="f"><label for="pUa">Giro de cada unidad</label><select id="pUa">${[0,45,90,-45,180].map(a=>`<option value="${a}"${a==it.ua?' selected':''}>${a}°</option>`).join('')}</select></div><div class="f"><label for="pE">Elevación (m)</label><input id="pE" type="number" step=".1" min="0" value="${it.e||0}"></div></div>`}
+  ${t.uni?(()=>{const u=UNIF[t.uni===1?it.v:t.uni]||UNIF.policia;return`<div class="f"><label>Colores del uniforme</label><div class="row2" style="grid-template-columns:1fr 1fr 1fr"><input id="pUc" type="color" value="${it.uc||u.s}" title="Chaqueta" aria-label="Color de chaqueta"><input id="pPc" type="color" value="${it.pc||u.p}" title="Pantalón" aria-label="Color de pantalón"><input id="pHc" type="color" value="${it.hc||u.h||'#141c30'}" title="Gorra o casco" aria-label="Color de gorra"></div>
+  <p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Chaqueta · Pantalón · Gorra <button class="btn" id="pUr" style="height:28px;margin-left:6px">Restablecer</button></p></div>`})():''}
   <div class="acts"><button class="btn" id="pDup">Duplicar</button><button class="btn" id="pFoc">Centrar</button><button class="btn dng" id="pDel">Eliminar</button></div>`;
   p.style.display='block';
   const up=(fn,re=true)=>{fn(it);if(re)build(it);commit()};
@@ -505,6 +508,8 @@ function renderProps(){
   $('#pUa')?.addEventListener('change',e=>up(i=>i.ua=+e.target.value));
   $('#pC')?.addEventListener('change',e=>up(i=>i.col=e.target.value));
   $('#pTc')?.addEventListener('change',e=>up(i=>i.tc=e.target.value));
+  for(const[id,k]of[['#pUc','uc'],['#pPc','pc'],['#pHc','hc']])$(id)?.addEventListener('change',e=>up(i=>i[k]=e.target.value));
+  $('#pUr')?.addEventListener('click',()=>{up(i=>{delete i.uc;delete i.pc;delete i.hc});renderProps()});
   $('#pDup').onclick=dup;$('#pDel').onclick=del;$('#pFoc').onclick=()=>{controls.target.set(it.x,0,it.z);camera.position.set(it.x+25,30,it.z+35)};
 }
 function rot(a){const it=cur();if(!it)return;it.r=((it.r+a+540)%360)-180;objs.get(it.id).rotation.y=-it.r*D2R;renderProps();commit()}
