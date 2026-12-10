@@ -401,6 +401,12 @@ function build(it){
   }
   const ring=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w+1,.05,d+1)),new THREE.LineBasicMaterial({color:'#ffd24a'}));
   ring.position.y=.15;ring.visible=sel===it.id;ring.name='ring';g.add(ring);
+  const hr=Math.max(.8,Math.min(5,Math.max(w,d)*.06)),hz=-(d/2+hr*2.2),hm=new THREE.MeshBasicMaterial({color:'#ffd24a',depthTest:false,transparent:true});
+  const rh=new THREE.Group();rh.name='rot';rh.visible=sel===it.id;rh.renderOrder=11;
+  const knob=new THREE.Mesh(G.sph,hm);knob.scale.setScalar(hr*1.6);knob.position.set(0,.6,hz);knob.renderOrder=11;
+  const stick=new THREE.Mesh(G.box,hm);stick.scale.set(hr*.18,.05,Math.abs(hz)-hr*.8);stick.position.set(0,.6,hz/2-hr*.4);stick.renderOrder=11;
+  const arc=new THREE.Mesh(new THREE.TorusGeometry(hr*1.6,hr*.14,6,24,Math.PI*1.4),hm);arc.rotation.x=-Math.PI/2;arc.rotation.z=-Math.PI*.2+Math.PI/2;arc.position.set(0,.6,hz);arc.renderOrder=11;
+  rh.add(stick,knob,arc);g.add(rh);
   if(it.label&&it.t!=='sector'){
     const c=textCanvas(it.label.toUpperCase()),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
     const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,sizeAttenuation:false,depthTest:false}));s.renderOrder=10;
@@ -436,11 +442,12 @@ function undo(){if(hist.length<2)return;hist.pop();load(hist.at(-1));try{localSt
 /* ---------- Paleta ---------- */
 $('#cats').innerHTML=CATS.map(([h,l],ci)=>`<h2>${h}</h2><div class="cat">${l.map((e,i)=>`<button class="it" data-k="${ci}.${i}"><i style="background:${e[5]}"></i>${esc(e[4])}</button>`).join('')}</div>`).join('');
 function markCat(){document.querySelectorAll('.it').forEach(b=>b.classList.toggle('on',placing===b.dataset.k));const h=$('#hint');
-  if(placing){const e=CATS[+placing.split('.')[0]][1][+placing.split('.')[1]];h.textContent=`Tocá el plano para ubicar: ${e[4]} · Esc para terminar`;h.style.display='block'}else h.style.display='none'}
+  if(placing){const e=CATS[+placing.split('.')[0]][1][+placing.split('.')[1]];h.textContent=`Tocá el plano para ubicar: ${e[4]} · orientación ${placeRot}° (Q / E) · Esc para terminar`;h.style.display='block'}else h.style.display='none'}
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;placing=placing===b.dataset.k?null:b.dataset.k;select(null);markCat()});
 
 /* ---------- Propiedades ---------- */
-function select(id){sel=id;objs.forEach((g,k)=>{const r=g.getObjectByName('ring');if(r)r.visible=k===id});renderProps()}
+const selVis=(g,v)=>{for(const n of['ring','rot']){const o=g.getObjectByName(n);if(o)o.visible=v}};
+function select(id){sel=id;objs.forEach((g,k)=>selVis(g,k===id));renderProps()}
 const cur=()=>items.find(i=>i.id===sel);
 function renderProps(){
   const it=cur(),p=$('#props');if(!it){p.style.display='none';return}
@@ -449,6 +456,7 @@ function renderProps(){
   <div class="f"><label for="pL">Rótulo</label><input id="pL" value="${esc(it.label||'')}" placeholder="Ej.: Infantería, Móviles negros"></div>
   ${t.vars?`<div class="f"><label for="pV">Tipo</label><select id="pV">${Object.entries(t.vars).map(([k,v])=>`<option value="${k}"${k===it.v?' selected':''}>${esc(v)}</option>`).join('')}</select></div>`:''}
   <div class="f"><label for="pR">Orientación: <b id="pRv">${Math.round(it.r)}°</b></label><input type="range" id="pR" min="-180" max="180" value="${it.r}"></div>
+  <p style="margin:-4px 0 6px;font-size:13px;color:var(--mut)">También podés girarlo arrastrando la manija amarilla sobre el plano.</p>
   <div class="acts" style="margin:-2px 0 10px"><button class="btn" data-rot="-45">−45°</button><button class="btn" data-rot="-5">−5°</button><button class="btn" data-rot="5">+5°</button><button class="btn" data-rot="45">+45°</button></div>
   ${sec?`<div class="row2"><div class="f"><label for="pW">Ancho (m)</label><input id="pW" type="number" min="1" step="1" value="${it.w||20}"></div><div class="f"><label for="pD">Largo (m)</label><input id="pD" type="number" min="1" step="1" value="${it.d||8}"></div></div>
   <div class="f"><label for="pC">Color</label><input id="pC" type="color" value="${it.col||'#1e2bd6'}"></div>`:
@@ -475,27 +483,31 @@ function del(){const it=cur();if(!it)return;const g=objs.get(it.id);scene.remove
 
 /* ---------- Interacción ---------- */
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),gPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
-let down=null,drag=null;
+let down=null,drag=null,rotDrag=false,placeRot=0;
 function setPtr(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera)}
 function groundAt(e){setPtr(e);if(tiles&&!drag){const h=ray.intersectObject(tilesWrap,true)[0];if(h)return h.point.clone()}return ray.ray.intersectPlane(gPlane.set(gPlane.normal,-(tiles&&drag?gy(cur().x,cur().z):0)),hitP)?hitP.clone():null}
-function pickItem(e){setPtr(e);const hs=ray.intersectObjects([...objs.values()],true).filter(h=>h.object.visible&&!h.object.isSprite&&h.object.name!=='ring');
+function pickItem(e){setPtr(e);const hs=ray.intersectObjects([...objs.values()],true).filter(h=>h.object.visible&&!h.object.isSprite&&h.object.name!=='ring'&&h.object.parent?.name!=='rot');
   for(const h of hs){let o=h.object;while(o&&o.userData.id===undefined)o=o.parent;if(o)return o.userData.id}return null}
 const cv=renderer.domElement;
 cv.addEventListener('pointerdown',e=>{
   if(e.button!==0)return;down={x:e.clientX,y:e.clientY};
   if(placing)return;
+  if(sel!==null){setPtr(e);const rg=objs.get(sel)?.getObjectByName('rot');if(rg&&ray.intersectObject(rg,true).length){rotDrag=true;controls.enabled=false;cv.setPointerCapture(e.pointerId);return}}
   const id=pickItem(e);
   if(id!==null&&id===sel){const it=cur(),p=groundAt(e);if(p){drag={dx:it.x-p.x,dz:it.z-p.z,moved:false};controls.enabled=false;cv.setPointerCapture(e.pointerId)}}
 });
 cv.addEventListener('pointermove',e=>{
+  if(rotDrag){const p=groundAt(e),it=cur();if(!p||!it)return;let a=Math.atan2(p.x-it.x,-(p.z-it.z))/D2R;a=e.shiftKey?Math.round(a/15)*15:Math.round(a);
+    it.r=a;objs.get(it.id).rotation.y=-a*D2R;const sl=$('#pR');if(sl){sl.value=a;$('#pRv').textContent=a+'°'}cv.style.cursor='grabbing';return}
   if(!drag)return;const p=groundAt(e);if(!p)return;const it=cur();it.x=p.x+drag.dx;it.z=p.z+drag.dz;drag.moved=true;objs.get(it.id).position.set(it.x,(it.e||0)+gy(it.x,it.z),it.z);
 });
 cv.addEventListener('pointerup',e=>{
+  if(rotDrag){rotDrag=false;controls.enabled=true;cv.style.cursor='';down=null;commit();return}
   const wasDrag=drag;drag=null;controls.enabled=true;
   if(wasDrag){if(wasDrag.moved)commit();down=null;return}
   if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6){down=null;return}down=null;
   if(placing){const p=groundAt(e);if(!p)return;const [ci,ii]=placing.split('.').map(Number),c=CATS[ci][1][ii];
-    const o={t:c[0],v:c[1],rows:c[2],cols:c[3],x:p.x,z:p.z,label:c[2]*c[3]>1?c[4]:''};
+    const o={t:c[0],v:c[1],rows:c[2],cols:c[3],x:p.x,z:p.z,r:placeRot,label:c[2]*c[3]>1?c[4]:''};
     if(c[0]==='sector')Object.assign(o,{label:'Sector',w:22,d:8,col:'#1e2bd6'});
     add(o);commit();return}
   select(pickItem(e));
@@ -506,8 +518,7 @@ addEventListener('keydown',e=>{
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();dup()}
   else if(e.key==='Delete'||e.key==='Backspace')del();
-  else if(e.key==='q'||e.key==='Q')rot(e.shiftKey?-45:-5);
-  else if(e.key==='e'||e.key==='E')rot(e.shiftKey?45:5);
+  else if(/^[qe]$/i.test(e.key)){const a=(e.key.toLowerCase()==='q'?-1:1)*(e.shiftKey?45:5);if(placing){placeRot=((placeRot+a+540)%360)-180;markCat()}else rot(a)}
 });
 const controls=new OrbitControls(camera,cv);controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2.08;controls.minDistance=4;controls.maxDistance=900;controls.screenSpacePanning=false;
 
@@ -555,13 +566,13 @@ $('#bPlano').onclick=()=>{let k='';try{k=localStorage.getItem('croquis3d_key')||
 };
 $('#fImg').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{setPlano(u,im.naturalWidth,im.naturalHeight);closeM()};im.src=u;e.target.value=''};
 $('#bExp').onclick=()=>{
-  objs.forEach(g=>{const r=g.getObjectByName('ring');if(r)r.visible=false});renderer.render(scene,camera);
+  objs.forEach(g=>selVis(g,false));renderer.render(scene,camera);
   const src=renderer.domElement,W=src.width,H=src.height,band=Math.round(W*.09),c=document.createElement('canvas');c.width=W;c.height=H+band;const x=c.getContext('2d');
   x.drawImage(src,0,0);x.fillStyle='#2f3338';x.fillRect(0,H,W,band);x.fillStyle='#fff';x.textAlign='center';
   x.font=`700 ${band*.36}px "Barlow Condensed",sans-serif`;x.fillText('CROQUIS — '+$('#evento').value.toUpperCase(),W/2,H+band*.45);
   const k=counts();x.font=`500 ${band*.2}px Barlow,sans-serif`;x.fillStyle='#c9a24a';
   x.fillText(`Efectivos: ${k.pol} · Móviles: ${k.veh} · Motos: ${k.moto} · Bicicletas: ${k.bici} · Canes: ${k.can} · Croquis demostrativo, sin escala`,W/2,H+band*.8);
-  objs.forEach((g,id)=>{const r=g.getObjectByName('ring');if(r)r.visible=id===sel});
+  objs.forEach((g,id)=>selVis(g,id===sel));
   const png=c.toDataURL('image/png'),js=snap(),fn=$('#evento').value.replace(/[^\wáéíóúñ -]/gi,'').trim().replace(/\s+/g,'_')||'croquis';
   openM(`<h3>Exportar</h3><p>Imagen para la orden de servicio (clic derecho o mantener presionado → Guardar imagen):</p><img id="mPng" alt="Croquis exportado">
   <div class="acts"><a class="btn" id="mDl" download="${esc(fn)}.png">Descargar PNG</a><a class="btn" id="mDj" download="${esc(fn)}.json">Descargar croquis (.json)</a><button class="btn" id="mCp">Copiar JSON</button><button class="btn" data-x>Cerrar</button></div>
