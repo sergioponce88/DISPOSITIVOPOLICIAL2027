@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 17:45</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 17:55</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -164,9 +164,11 @@ const UNIF={
   banda:{s:'#7d1b22',p:'#1c2436',h:'#7d1b22',hat:'gorra',b:'#d9b44a'},
   autoridad:{s:'#2a2b30',p:'#2a2b30',tie:1},
   civil:{s:'#5d7fa3',p:'#3a4a63'},
+  motorista:{s:'#2b3f66',p:'#1c2436',h:'#f2f2f2',hat:'casco',v:'#c9f31d'},
+  ciclista:{s:'#2b3f66',p:'#1c2436',h:'#1c3c8c',hat:'casco',v:'#c9f31d'},
   civil2:{s:'#a35d5d',p:'#3b3b3b'}
 };
-const OV=it=>{const o={};if(it?.uc)o.s=it.uc;if(it?.pc)o.p=it.pc;if(it?.hc)o.h=it.hc;return o};
+const OV=it=>{const o={};if(it?.uc)o.s=it.uc;if(it?.pc)o.p=it.pc;if(it?.hc)o.h=it.hc;if(it?.vc)o.v=it.vc;return o};
 function person(v,pose='pie',ov={}){
   const u={...(UNIF[v]||UNIF.policia),...ov},sk=M('#c69a7a'),out=[];
   const seat=pose==='sentado';
@@ -274,22 +276,23 @@ function truck(v){
   lightbar(o,2.85,-3.3,1.4);lamps(o,.85,1.0,-4.32,4.06);
   return wheels(o,[-3.0,2.3,3.4],1.02,.5,1.0,.36);
 }
-function moto(v){
-  const pol=v.startsWith('policial'),o=[],bm=M(pol?'#eef1f4':'#262a30',{r:.35,m:.3});
+function moto(v,it){
+  const pol=v.startsWith('policial'),o=[],bm=M(it?.mc||(pol?'#eef1f4':'#262a30'),{r:.35,m:.3});
   wheels(o,[-.72,.72],0,.32,.64,.13);
   o.push(P(G.box,M('#33373d',{m:.5}),[0,.58,0],[.26,.3,.95]),P(G.box,bm,[0,.86,-.15],[.32,.22,.45]),P(G.box,M('#111'),[0,.9,.28],[.3,.1,.6]),
     P(G.box,M('#8d949c',{m:.6}),[0,.66,-.62],[.06,.62,.06],[-.35,0,0]),P(G.box,M('#111'),[0,1.05,-.55],[.72,.04,.04]),
     P(G.box,M('#fffbe6',{e:1}),[0,.96,-.74],[.14,.12,.06]));
-  if(pol)o.push(P(G.box,M('#1c3c8c'),[0,.86,-.15],[.34,.07,.47]),P(G.box,M('#e02020',{e:1}),[-.12,1.12,.55],[.1,.1,.06]),P(G.box,M('#1f4fe0',{e:1}),[.12,1.12,.55],[.1,.1,.06]));
-  if(v.endsWith('conductor'))o.push(...shift(person('fluor','sentado'),0,-.18,.45));
+  if(pol||it?.mc2)o.push(P(G.box,M(it?.mc2||'#1c3c8c'),[0,.86,-.15],[.34,.07,.47]),P(G.box,M(it?.mc2||'#1c3c8c'),[0,.9,.5],[.32,.12,.25]));
+  if(pol)o.push(P(G.box,M('#e02020',{e:1}),[-.12,1.12,.55],[.1,.1,.06]),P(G.box,M('#1f4fe0',{e:1}),[.12,1.12,.55],[.1,.1,.06]));
+  if(v.endsWith('conductor'))o.push(...shift(person('motorista','sentado',OV(it)),0,-.18,.45));
   return o;
 }
-function bike(v){
-  const o=[],fr=M(v==='civil'?'#a33':'#1c3c8c',{m:.4,r:.4});
+function bike(v,it){
+  const o=[],fr=M(it?.mc||(v==='civil'?'#a33':'#1c3c8c'),{m:.4,r:.4});
   wheels(o,[-.52,.52],0,.34,.68,.04);
   o.push(P(G.box,fr,[0,.72,-.05],[.04,.04,.7],[.15,0,0]),P(G.box,fr,[0,.56,-.2],[.04,.04,.65],[-.55,0,0]),P(G.box,fr,[0,.62,.18],[.04,.6,.04],[.3,0,0]),
     P(G.box,M('#111'),[0,.95,.24],[.14,.05,.24]),P(G.box,fr,[0,.75,-.48],[.04,.55,.04],[-.25,0,0]),P(G.box,M('#111'),[0,1.0,-.52],[.56,.03,.03]));
-  if(v!=='civil')o.push(...shift(person('fluor','sentado'),0,-.32,.3));
+  if(v!=='civil')o.push(...shift(person('ciclista','sentado',OV(it)),0,-.32,.3));
   return o;
 }
 
@@ -343,8 +346,8 @@ const T={
   camioneta:{n:'Camioneta',vars:{fluor:'Policial flúor',negro:'Policial negra',blanco:'Blanca',gris:'Gris'},size:[2,5.4],sp:[3.4,7],k:'veh',make:(v,it)=>pickup(v,it)},
   trafic:{n:'Trafic / Combi',vars:{policial:'Policial',blanco:'Combi blanca',ambulancia:'Ambulancia'},size:[2.1,5.2],sp:[3.4,7],k:'veh',make:van},
   camion:{n:'Camión',vars:{infanteria:'Infantería',jaula:'Camión jaula',carga:'Carga'},size:[2.6,8.8],sp:[4.2,11],k:'veh',make:truck},
-  moto:{n:'Moto',vars:{policial_conductor:'Policial con motorista',policial:'Policial sin conductor',civil:'Particular'},size:[.8,2.1],sp:[1.6,3],k:'moto',make:moto},
-  bici:{n:'Bicicleta',vars:{policial:'Policial con ciclista',civil:'Sin ciclista'},size:[.6,1.8],sp:[1.2,2.6],k:'bici',make:bike},
+  moto:{n:'Moto',vars:{policial_conductor:'Policial con motorista',policial:'Policial sin conductor',civil:'Particular'},size:[.8,2.1],sp:[1.6,3],k:'moto',uni:'motorista',make:(v,it)=>moto(v,it)},
+  bici:{n:'Bicicleta',vars:{policial:'Policial con ciclista',civil:'Sin ciclista'},size:[.6,1.8],sp:[1.2,2.6],k:'bici',uni:'ciclista',make:(v,it)=>bike(v,it)},
   banda:{n:'Banda de música',vars:{mixta:'Mixta (por filas)',trompeta:'Trompetas',tambor:'Tambores',bombo:'Bombos',platillos:'Platillos',tuba:'Tubas',director:'Tambor mayor'},size:[.7,.6],sp:[1.1,1.3],k:'pol',uni:'banda',make:(v,it)=>musico(v==='mixta'?'trompeta':v,it),rowMake:(v,r,it)=>musico(v==='mixta'?MIX[r%MIX.length]:v,it)},
   palco:{n:'Palco',size:[13,6.6],sp:[14,8],make:palco},
   bandera:{n:'Mástil con bandera',vars:{argentina:'Argentina',policia:'Policial'},size:[3,1],sp:[3.5,3],make:mastil},
@@ -557,8 +560,9 @@ function renderProps(){
   `<div class="row2"><div class="f"><label for="pRo">Filas</label><input id="pRo" type="number" min="1" max="40" value="${it.rows}"></div><div class="f"><label for="pCo">Columnas</label><input id="pCo" type="number" min="1" max="60" value="${it.cols}"></div></div>
   <div class="row2"><div class="f"><label for="pSx">Separación lateral (m)</label><input id="pSx" type="number" step=".1" min=".3" value="${it.sx??t.sp[0]}"></div><div class="f"><label for="pSz">Entre filas (m)</label><input id="pSz" type="number" step=".1" min=".3" value="${it.sz??t.sp[1]}"></div></div>
   <div class="row2"><div class="f"><label for="pUa">Giro de cada unidad</label><select id="pUa">${[0,45,90,-45,180].map(a=>`<option value="${a}"${a==it.ua?' selected':''}>${a}°</option>`).join('')}</select></div><div class="f"><label for="pE">Elevación (m)</label><input id="pE" type="number" step=".1" min="0" value="${it.e||0}"></div></div>`}
-  ${!ru&&t.uni?(()=>{const u=UNIF[t.uni===1?it.v:t.uni]||UNIF.policia;return`<div class="f"><label>Colores del uniforme</label><div class="row2" style="grid-template-columns:1fr 1fr 1fr"><input id="pUc" type="color" value="${it.uc||u.s}" title="Chaqueta" aria-label="Color de chaqueta"><input id="pPc" type="color" value="${it.pc||u.p}" title="Pantalón" aria-label="Color de pantalón"><input id="pHc" type="color" value="${it.hc||u.h||'#141c30'}" title="Gorra o casco" aria-label="Color de gorra"></div>
-  <p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Chaqueta · Pantalón · Gorra <button class="btn" id="pUr" style="height:28px;margin-left:6px">Restablecer</button></p></div>`})():''}
+  ${['moto','bici'].includes(it.t)?`<div class="row2"><div class="f"><label for="pMc">Color de la ${it.t==='moto'?'moto':'bicicleta'}</label><input id="pMc" type="color" value="${it.mc||(it.t==='moto'?(it.v.startsWith('policial')?'#eef1f4':'#262a30'):(it.v==='civil'?'#aa3333':'#1c3c8c'))}"></div>${it.t==='moto'?`<div class="f"><label for="pMc2">Color de franja</label><input id="pMc2" type="color" value="${it.mc2||'#1c3c8c'}"></div>`:''}</div>`:''}
+  ${!ru&&t.uni?(()=>{const u=UNIF[t.uni===1?it.v:t.uni]||UNIF.policia;return`<div class="f"><label>${it.t==='moto'?'Colores del motorista':it.t==='bici'?'Colores del ciclista':'Colores del uniforme'}</label><div class="row2" style="grid-template-columns:repeat(${u.v?4:3},1fr)"><input id="pUc" type="color" value="${it.uc||u.s}" title="Chaqueta" aria-label="Color de chaqueta"><input id="pPc" type="color" value="${it.pc||u.p}" title="Pantalón" aria-label="Color de pantalón"><input id="pHc" type="color" value="${it.hc||u.h||'#141c30'}" title="Gorra o casco" aria-label="Color de gorra">${u.v?`<input id="pVc" type="color" value="${it.vc||u.v}" title="Chaleco" aria-label="Color de chaleco">`:''}</div>
+  <p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Chaqueta · Pantalón · ${u.hat==='casco'?'Casco':'Gorra'}${u.v?' · Chaleco':''} <button class="btn" id="pUr" style="height:28px;margin-left:6px">Restablecer</button></p></div>`})():''}
   ${sec||ru?'':`<details class="f" id="pCart" ${it.lb||it.lt||it.lf||it.lz||it.ln?'open':''}><summary style="cursor:pointer;color:var(--gold);font-weight:600">Aspecto del cartel flotante</summary>
   <div class="row2" style="margin-top:6px"><div class="f"><label for="pLb">Fondo</label><input id="pLb" type="color" value="${it.lb||'#1e2bd6'}"></div><div class="f"><label for="pLt">Letra</label><input id="pLt" type="color" value="${it.lt||'#ffffff'}"></div></div>
   <div class="row2"><div class="f"><label for="pLf">Fuente</label><select id="pLf">${FONTS.map(f=>`<option${f===(it.lf||'Barlow Condensed')?' selected':''}>${f}</option>`).join('')}</select></div><div class="f"><label for="pLz">Tamaño (%)</label><input id="pLz" type="number" min="30" max="300" step="10" value="${it.lz||100}"></div></div>
@@ -592,8 +596,8 @@ function renderProps(){
   $('#pLn')?.addEventListener('change',e=>up(i=>i.ln=e.target.checked));
   $('#pLall')?.addEventListener('click',()=>{items.forEach(o=>{if(o.t!=='sector'&&o!==it){for(const k of['lb','lt','lf','lz','ln'])if(it[k]!==undefined)o[k]=it[k];else delete o[k];build(o)}});commit();$('#pLall').textContent='Aplicado a todos'});
   $('#pFz')?.addEventListener('change',e=>up(i=>i.fz=Math.min(300,Math.max(20,+e.target.value||100))));
-  for(const[id,k]of[['#pUc','uc'],['#pPc','pc'],['#pHc','hc']])$(id)?.addEventListener('change',e=>up(i=>i[k]=e.target.value));
-  $('#pUr')?.addEventListener('click',()=>{up(i=>{delete i.uc;delete i.pc;delete i.hc});renderProps()});
+  for(const[id,k]of[['#pUc','uc'],['#pPc','pc'],['#pHc','hc'],['#pVc','vc'],['#pMc','mc'],['#pMc2','mc2']])$(id)?.addEventListener('change',e=>up(i=>i[k]=e.target.value));
+  $('#pUr')?.addEventListener('click',()=>{up(i=>{delete i.uc;delete i.pc;delete i.hc;delete i.vc});renderProps()});
   $('#pVel')?.addEventListener('change',e=>up(i=>i.vel=Math.max(.2,+e.target.value||1.5),false));
   $('#pGap')?.addEventListener('change',e=>up(i=>i.gap=Math.max(0,+e.target.value||0),false));
   $('#pOrd')?.addEventListener('change',e=>up(i=>i.ord=Math.max(0,Math.round(+e.target.value||0)),false));
