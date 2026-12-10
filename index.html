@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 18:20</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 19:20</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -472,6 +472,7 @@ function textCanvas(txt,bg='#1e2bd6',fg='#fff',fs=46,ff='Barlow Condensed'){
   L.forEach((t,i)=>{x.font=F(i);const yy=y+lh(i)/2+2;if(bg==='none'){x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle='#000000cc';x.strokeText(t,c.width/2,yy)}x.fillText(t,c.width/2,yy);y+=lh(i)});return c;
 }
 const tucTxt=t=>{t=String(t||'').trim().toUpperCase();return!t?'':/^TUC/.test(t)?t:'TUC '+t};
+const unitTxt=u=>{const[a,...b]=String(u).split(/\s*[-–]\s*/);return[tucTxt(a),b.join(' - ')].filter(Boolean).join('\n').toUpperCase()};
 const lblText=it=>[it.label,tucTxt(it.tuc),it.chofer].filter(Boolean).join('\n').toUpperCase();
 const ARW=(()=>{const sh=new THREE.Shape();sh.moveTo(-.5,-.4);sh.lineTo(0,.6);sh.lineTo(.5,-.4);sh.lineTo(0,-.15);sh.closePath();const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);g.rotateY(Math.PI);g.scale(1,1,-1);return g})();
 function sectorCanvas(it,w,d){
@@ -500,6 +501,11 @@ function build(it){
     const ups=unitPositions(it),tm=new THREE.Matrix4(),cc=it.cols||1;
     const sets=t.rowMake?Array.from({length:it.rows||1},(_,r)=>[t.rowMake(it.v,r,it),ups.slice(r*cc,(r+1)*cc)]):[[t.make(it.v,it),ups]];
     for(const[parts,us]of sets)for(const p of parts){const im=new THREE.InstancedMesh(p.g,p.m,us.length);for(let i=0;i<us.length;i++)im.setMatrixAt(i,tm.multiplyMatrices(us[i],p.mx));im.castShadow=true;im.receiveShadow=true;g.add(im)}
+    if(it.units?.length){const v=new THREE.Vector3(),hh=it.t==='moto'?2.3:it.t==='camion'?3.8:2.6;g.userData.upos=[];
+      ups.forEach((m,i)=>{const u=it.units[i];if(!u)return;v.setFromMatrixPosition(m);g.userData.upos.push([v.x,v.z,u]);
+        const c=textCanvas(unitTxt(u),'#14234a','#ffffff',40),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,sizeAttenuation:false,depthTest:false}));sp.renderOrder=9;const k=.019*c.height/(40*1.45);sp.scale.set(k*c.width/c.height,k,1);
+        sp.position.set(v.x,hh,v.z);sp.name='ulbl';sp.visible=showLbl;g.add(sp)})}
     w=((it.cols||1)-1)*(it.sx??t.sp[0])+Math.max(t.size[0],t.size[1]);d=((it.rows||1)-1)*(it.sz??t.sp[1])+Math.max(t.size[0],t.size[1]);
     h=it.t==='palco'?5:it.t==='bandera'?8.4:it.t==='camion'?3.4:2.2;
   }
@@ -592,6 +598,8 @@ function renderProps(){
   <button class="btn" id="pLall" style="width:100%;justify-content:center">Aplicar este aspecto a todos los rótulos</button></details>`}
   ${['veh','moto'].includes(t.k)?`<div class="row2"><div class="f"><label for="pTuc">Identificación (TUC)</label><input id="pTuc" value="${esc(it.tuc||'')}" placeholder="TUC 544"></div><div class="f"><label for="pCho">Chofer</label><input id="pCho" value="${esc(it.chofer||'')}" placeholder="Cabo Albornoz Lautaro"></div></div>
   <p style="margin:-4px 0 8px;font-size:13px;color:var(--mut)">Se muestran en el cartel flotante y en las referencias del Croquis 2D.</p>`:''}
+  ${['veh','moto'].includes(t.k)?`<div class="f"><label for="pUn">TUC por unidad (uno por renglón)</label><textarea id="pUn" rows="5" style="background:#0b1426;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:15px/1.4 Barlow" placeholder="578&#10;588 - Cabo Albornoz Lautaro&#10;568">${esc((it.units||[]).join('\n'))}</textarea>
+  <p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Pegá la lista: la cantidad se ajusta sola. Para agregar el chofer escribí «578 - Cabo Pérez».</p></div>`:''}
   ${it.t==='moto'&&it.v.startsWith('policial')?`<div class="f"><label for="pNum">N° de moto (ploteo)</label><input id="pNum" value="${esc(it.num||'0737')}" maxlength="6"></div>`:''}
   ${it.t==='camioneta'&&it.v==='fluor'?`<div class="row2"><div class="f"><label for="pNum">N° de móvil (ploteo)</label><input id="pNum" value="${esc(it.num||'1825')}" maxlength="6"></div><div class="f"><label for="pDep">Dependencia (ploteo)</label><input id="pDep" value="${esc((it.dep??'Comisaría 3ª|U.R.C.').replace('|',' / '))}" placeholder="Comisaría 3ª / U.R.C."></div></div>`:''}
   ${hasR&&!ru&&!sec?`<div class="f"><label for="pOrd">Orden en desfile (0 = no desfila)</label><input id="pOrd" type="number" min="0" step="1" value="${it.ord||0}"></div>`:''}
@@ -630,6 +638,8 @@ function renderProps(){
   $('#pPts')?.addEventListener('click',()=>{placing=rutaKey;drawRoute=it;select(null);markCat()});
   $('#pUndoPt')?.addEventListener('click',()=>{if(it.pts.length>2){it.pts.pop();build(it);selVis(objs.get(it.id),true);commit();renderProps()}});
   $('#pPov')?.addEventListener('click',()=>verDesde(it));
+  $('#pUn')?.addEventListener('change',e=>{const L=e.target.value.split(/\n|,|;/).map(t=>t.trim()).filter(Boolean).slice(0,2400);
+    up(i=>{if(L.length){i.units=L;const N=L.length;if(N<=(i.cols||1)&&(i.rows||1)===1){i.cols=N}else i.rows=Math.ceil(N/(i.cols||1));if(N===i.rows*i.cols)delete i.n;else i.n=N}else delete i.units});renderProps()});
   $('#pTuc')?.addEventListener('change',e=>up(i=>i.tuc=e.target.value.trim()));
   $('#pCho')?.addEventListener('change',e=>up(i=>i.chofer=e.target.value.trim()));
   $('#pDep')?.addEventListener('change',e=>up(i=>i.dep=e.target.value.split('/').map(t=>t.trim()).filter(Boolean).slice(0,2).join('|')));
@@ -701,7 +711,7 @@ function vista(planta){
   else{controls.maxPolarAngle=Math.PI/2.08;camera.position.set(t.x+40,90,t.z+150)}
 }
 $('#b3d').onclick=()=>vista(false);$('#bPlanta').onclick=()=>vista(true);
-$('#bLbl').onclick=()=>{showLbl=!showLbl;$('#bLbl').classList.toggle('on',showLbl);objs.forEach(g=>{const s=g.getObjectByName('lbl');if(s)s.visible=showLbl})};
+$('#bLbl').onclick=()=>{showLbl=!showLbl;$('#bLbl').classList.toggle('on',showLbl);objs.forEach(g=>g.traverse(o=>{if(o.name==='lbl'||o.name==='ulbl')o.visible=showLbl}))};
 $('#bUndo').onclick=undo;
 $('#evento').addEventListener('change',commit);
 
@@ -853,6 +863,9 @@ function croquis2D(fondo){
   items.forEach(it=>{if(!lblText(it)||it.t==='sector')return;const g=objs.get(it.id);v.set(it.x,0,it.z);if(it.t==='ruta'){g.updateMatrixWorld();v.copy(g.localToWorld(new THREE.Vector3(...[it.pts[0][0],0,it.pts[0][1]])))}v.project(cam);
     const px=(v.x+1)/2*W,py=HD+(1-v.y)/2*MH,lc=textCanvas(lblText(it),it.ln?'none':(it.lb||'#1e2bd6'),it.lt||'#ffffff',46,it.lf||'Barlow Condensed'),hh2=38*(it.lz||100)/100*lc.height/(46*1.45),ww=hh2*lc.width/lc.height;
     x.drawImage(lc,px-ww/2,Math.max(HD,py-hh2-8),ww,hh2)});
+  items.forEach(it=>{const g=objs.get(it.id);if(!g?.userData.upos)return;g.updateMatrixWorld();x.font='700 15px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';
+    for(const[ux,uz,u]of g.userData.upos){const w=g.localToWorld(new THREE.Vector3(ux,0,uz)).project(cam),px=(w.x+1)/2*W,py=HD+(1-w.y)/2*MH,t=tucTxt(String(u).split(/\s*[-–]\s*/)[0]).replace('TUC ',''),tw=x.measureText(t).width+8;
+      x.fillStyle='#14234aee';x.fillRect(px-tw/2,py-20,tw,16);x.fillStyle='#fff';x.fillText(t,px,py-12)}});
   // cabecera
   x.fillStyle='#2f3338';x.fillRect(0,0,W,HD);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';
   x.font='700 64px "Barlow Condensed",sans-serif';x.fillText('CROQUIS — '+$('#evento').value.toUpperCase(),W/2,82);
@@ -871,7 +884,7 @@ function croquis2D(fondo){
   const refs=items.filter(i=>lblText(i)&&!['ruta'].includes(i.t)),cols=3,cw=(W-120)/cols,per=Math.ceil(refs.length/cols)||1,rh=Math.min(40,300/per);
   x.textAlign='left';refs.forEach((it,i)=>{const col=Math.floor(i/per),row=i%per,tx=60+col*cw,ty=fy+120+row*rh;
     const n=NU(it),T0=T[it.t];x.fillStyle=it.t==='sector'?(it.col||'#1e2bd6'):(it.lb||'#1e2bd6');x.fillRect(tx,ty,26,Math.min(26,rh-6));
-    x.fillStyle='#1b2333';x.font=`600 ${Math.min(26,rh-8)}px Barlow`;let tt=`${[it.label,tucTxt(it.tuc),it.chofer].filter(Boolean).join(' · ')} — ${T0.n}${T0.k&&n>1?` (${n})`:''}`;while(x.measureText(tt).width>cw-50&&tt.length>8)tt=tt.slice(0,-2);x.fillText(tt,tx+36,ty+Math.min(22,rh-10))});
+    x.fillStyle='#1b2333';x.font=`600 ${Math.min(26,rh-8)}px Barlow`;let tt=`${[it.label,tucTxt(it.tuc),it.chofer].filter(Boolean).join(' · ')} — ${T0.n}${T0.k&&n>1?` (${n})`:''}${it.units?.length?' — TUC '+it.units.map(u=>String(u).split(/\s*[-–]\s*/)[0].replace(/^TUC\s*/i,'')).join(', '):''}`;while(x.measureText(tt).width>cw-50&&tt.length>8)tt=tt.slice(0,-2);x.fillText(tt,tx+36,ty+Math.min(22,rh-10))});
   x.fillStyle='#8a6d3b';x.textAlign='center';x.font='500 24px Barlow';x.fillText('Escala gráfica aproximada · Elaborado con Croquis 3D',W/2,c.height-18);
   return c;
 }
@@ -898,7 +911,7 @@ function demo(){
   A('persona','cadete',1160,479,6,'I.E.S.P.',5,14);A('abanderado','argentina',1236,494,6,'Banderas',1,6);
   A('persona','policia',357,322,11,'Oficiales 23°, 24°, 25°',3,12);A('persona','policia',282,307,11,'Departamentos',3,12);A('persona','policia',206,292,11,'Oficiales Ppal. a Crio.',3,12);
   A('bici','policial',217,262,11,'Ciclos',2,8);A('moto','policial_conductor',220,236,11,'Motoristas',1,8);A('banda','mixta',290,226,14,'Banda de música',6,8);A('banda','director',290,212,14,'');
-  A('camioneta','negro',985,366,6,'Móviles negros',1,18,{ua:45,sx:4.6});A('moto','policial_conductor',1174,402,6,'Motos DGI',1,6,{ua:45});A('persona','policia',1248,418,6,'DOMT',4,12);
+  A('camioneta','negro',985,366,6,'Móviles negros',1,18,{ua:45,sx:4.6});A('moto','policial_conductor',1174,402,6,'Motos DGI',1,6,{ua:45});A('persona','policia',1248,418,6,'DOMT',4,12);A('moto','policial_conductor',1190,528,6,'Motos DOMT',3,10,{units:["578", "588", "568", "567", "566", "576", "591", "570", "569", "586", "587", "582", "584", "585", "590", "589", "581", "574", "579", "583", "594", "565", "571", "592", "573", "572", "596", "593", "580", "575"]});A('camioneta','fluor',1300,520,6,'Móvil DOMT',1,1,{num:'0755',tuc:'0755'});
   A('camioneta','fluor',657,440,6,'Móviles policiales — flúor',1,17,{ua:45,sx:4.6});A('camioneta','fluor',70,322,11,'Móviles policiales — flúor',1,10,{ua:45,sx:4.6});
   A('camion','jaula',300,352,11,'X1 Camión jaula',1,1,{ua:45});A('camion','infanteria',338,366,11,'X2 Camiones infantería',1,2,{ua:45,sx:5});
   A('trafic','policial',392,384,11,'X3 Combis',1,3,{ua:45,sx:4});A('trafic','blanco',232,346,11,'',1,4,{ua:45,sx:4});
