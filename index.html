@@ -404,8 +404,8 @@ const FONTS=['Barlow Condensed','Oswald','Anton','Roboto','Roboto Slab','Arial']
 function textCanvas(txt,bg='#1e2bd6',fg='#fff',fs=46,ff='Barlow Condensed'){
   const c=document.createElement('canvas'),x=c.getContext('2d');x.font=`700 ${fs}px "${ff}",sans-serif`;
   const w=Math.ceil(x.measureText(txt).width)+fs*.8;c.width=w;c.height=fs*1.45;
-  x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.strokeStyle='#ffffffcc';x.lineWidth=3;x.strokeRect(1.5,1.5,c.width-3,c.height-3);
-  x.font=`700 ${fs}px "${ff}",sans-serif`;x.fillStyle=fg;x.textBaseline='middle';x.textAlign='center';x.fillText(txt,c.width/2,c.height/2+2);return c;
+  if(bg!=='none'){x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.strokeStyle='#ffffffcc';x.lineWidth=3;x.strokeRect(1.5,1.5,c.width-3,c.height-3)}
+  x.font=`700 ${fs}px "${ff}",sans-serif`;x.fillStyle=fg;x.textBaseline='middle';x.textAlign='center';if(bg==='none'){x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle='#000000cc';x.strokeText(txt,c.width/2,c.height/2+2)}x.fillText(txt,c.width/2,c.height/2+2);return c;
 }
 function sectorCanvas(it,w,d){
   const W=1024,H=Math.max(64,Math.min(2048,Math.round(W*d/w))),c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
@@ -437,9 +437,9 @@ function build(it){
   const arc=new THREE.Mesh(new THREE.TorusGeometry(hr*1.6,hr*.14,6,24,Math.PI*1.4),hm);arc.rotation.x=-Math.PI/2;arc.rotation.z=-Math.PI*.2+Math.PI/2;arc.position.set(0,.6,hz);arc.renderOrder=11;
   rh.add(stick,knob,arc);g.add(rh);
   if(it.label&&it.t!=='sector'){
-    const c=textCanvas(it.label.toUpperCase()),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+    const c=textCanvas(it.label.toUpperCase(),it.ln?'none':(it.lb||'#1e2bd6'),it.lt||'#ffffff',46,it.lf||'Barlow Condensed'),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
     const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,sizeAttenuation:false,depthTest:false}));s.renderOrder=10;
-    const k=.032;s.scale.set(k*c.width/c.height,k,1);s.position.set(0,h+1.5,0);s.name='lbl';s.visible=showLbl;g.add(s);
+    const k=.032*(it.lz||100)/100;s.scale.set(k*c.width/c.height,k,1);s.position.set(0,h+1.5,0);s.name='lbl';s.visible=showLbl;g.add(s);
   }
   g.position.set(it.x,(it.e||0)+gy(it.x,it.z),it.z);g.rotation.y=-(it.r||0)*D2R;
   scene.add(g);objs.set(it.id,g);
@@ -501,6 +501,11 @@ function renderProps(){
   <div class="row2"><div class="f"><label for="pUa">Giro de cada unidad</label><select id="pUa">${[0,45,90,-45,180].map(a=>`<option value="${a}"${a==it.ua?' selected':''}>${a}°</option>`).join('')}</select></div><div class="f"><label for="pE">Elevación (m)</label><input id="pE" type="number" step=".1" min="0" value="${it.e||0}"></div></div>`}
   ${t.uni?(()=>{const u=UNIF[t.uni===1?it.v:t.uni]||UNIF.policia;return`<div class="f"><label>Colores del uniforme</label><div class="row2" style="grid-template-columns:1fr 1fr 1fr"><input id="pUc" type="color" value="${it.uc||u.s}" title="Chaqueta" aria-label="Color de chaqueta"><input id="pPc" type="color" value="${it.pc||u.p}" title="Pantalón" aria-label="Color de pantalón"><input id="pHc" type="color" value="${it.hc||u.h||'#141c30'}" title="Gorra o casco" aria-label="Color de gorra"></div>
   <p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Chaqueta · Pantalón · Gorra <button class="btn" id="pUr" style="height:28px;margin-left:6px">Restablecer</button></p></div>`})():''}
+  ${sec?'':`<details class="f" ${it.lb||it.lt||it.lf||it.lz||it.ln?'open':''}><summary style="cursor:pointer;color:var(--mut);font-size:13px">Aspecto del cartel del rótulo</summary>
+  <div class="row2" style="margin-top:6px"><div class="f"><label for="pLb">Fondo</label><input id="pLb" type="color" value="${it.lb||'#1e2bd6'}"></div><div class="f"><label for="pLt">Letra</label><input id="pLt" type="color" value="${it.lt||'#ffffff'}"></div></div>
+  <div class="row2"><div class="f"><label for="pLf">Fuente</label><select id="pLf">${FONTS.map(f=>`<option${f===(it.lf||'Barlow Condensed')?' selected':''}>${f}</option>`).join('')}</select></div><div class="f"><label for="pLz">Tamaño (%)</label><input id="pLz" type="number" min="30" max="300" step="10" value="${it.lz||100}"></div></div>
+  <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:8px"><input id="pLn" type="checkbox" ${it.ln?'checked':''} style="width:20px;height:20px">Sin fondo (solo letras)</label>
+  <button class="btn" id="pLall" style="width:100%;justify-content:center">Aplicar este aspecto a todos los rótulos</button></details>`}
   <div class="acts"><button class="btn" id="pDup">Duplicar</button><button class="btn" id="pFoc">Centrar</button><button class="btn dng" id="pDel">Eliminar</button></div>`;
   p.style.display='block';
   const up=(fn,re=true)=>{fn(it);if(re)build(it);commit()};
@@ -519,6 +524,11 @@ function renderProps(){
   $('#pC')?.addEventListener('change',e=>up(i=>i.col=e.target.value));
   $('#pTc')?.addEventListener('change',e=>up(i=>i.tc=e.target.value));
   $('#pFf')?.addEventListener('change',async e=>{const f=e.target.value;try{await document.fonts.load(`700 64px "${f}"`)}catch(_){}up(i=>i.ff=f)});
+  for(const[id,k]of[['#pLb','lb'],['#pLt','lt']])$(id)?.addEventListener('change',e=>up(i=>i[k]=e.target.value));
+  $('#pLf')?.addEventListener('change',async e=>{const f=e.target.value;try{await document.fonts.load(`700 46px "${f}"`)}catch(_){}up(i=>i.lf=f)});
+  $('#pLz')?.addEventListener('change',e=>up(i=>i.lz=Math.min(300,Math.max(30,+e.target.value||100))));
+  $('#pLn')?.addEventListener('change',e=>up(i=>i.ln=e.target.checked));
+  $('#pLall')?.addEventListener('click',()=>{items.forEach(o=>{if(o.t!=='sector'&&o!==it){for(const k of['lb','lt','lf','lz','ln'])if(it[k]!==undefined)o[k]=it[k];else delete o[k];build(o)}});commit();$('#pLall').textContent='Aplicado a todos'});
   $('#pFz')?.addEventListener('change',e=>up(i=>i.fz=Math.min(300,Math.max(20,+e.target.value||100))));
   for(const[id,k]of[['#pUc','uc'],['#pPc','pc'],['#pHc','hc']])$(id)?.addEventListener('change',e=>up(i=>i[k]=e.target.value));
   $('#pUr')?.addEventListener('click',()=>{up(i=>{delete i.uc;delete i.pc;delete i.hc});renderProps()});
