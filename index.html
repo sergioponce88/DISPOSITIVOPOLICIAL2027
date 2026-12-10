@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 20:00</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 20:10</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -294,7 +294,7 @@ function motoMats(num,c1,c2){
   return MV[k]={fender,plate,sideR:side(true),sideL:side(false),panel:panel()};
 }
 function moto(v,it){
-  const pol=v.startsWith('policial'),cm=v.startsWith('camuflado'),o=[],c1=it?.mc||(pol?FL:'#262a30'),c2=it?.mc2||(pol?AZ:'#1c1c1c'),mt=M('#c8ccd2',{m:.8,r:.3}),blk=M('#16181b',{r:.6}),wh=M('#f4f6f8',{r:.4});
+  const pol=v.startsWith('policial'),cm=v.startsWith('camuflado'),bl=v.startsWith('blanca'),o=[],c1=it?.mc||(pol?FL:bl?'#f4f6f8':'#262a30'),c2=it?.mc2||(pol||bl?AZ:'#1c1c1c'),mt=M('#c8ccd2',{m:.8,r:.3}),blk=M('#16181b',{r:.6}),wh=M('#f4f6f8',{r:.4});
   for(const[z,d]of[[-.74,.78],[.7,.72]])o.push(P(G.cyl,TIRE(),[0,d/2,z],[d,.11,d],[0,0,Math.PI/2]),P(G.cyl,mt,[0,d/2,z],[d*.82,.115,d*.82],[0,0,Math.PI/2]),P(G.cyl,M('#2b2e33'),[0,d/2,z],[d*.72,.12,d*.72],[0,0,Math.PI/2]),P(G.cyl,mt,[0,d/2,z],[.14,.16,.14],[0,0,Math.PI/2]));
   for(const x of[-.08,.08])o.push(P(G.cyl,mt,[x,.78,-.63],[.045,.85,.045],[.42,0,0]));
   o.push(P(G.box,mt,[0,.4,.38],[.2,.05,.62],[-.12,0,0]),P(G.box,M('#9aa0a6',{m:.6}),[0,.56,-.06],[.26,.32,.34]),P(G.box,mt,[0,.47,-.1],[.24,.14,.4]),
@@ -307,7 +307,7 @@ function moto(v,it){
       P(G.box,wh,[0,.92,.36],[.28,.18,.42]),P(G.pl,L.panel,[.142,.92,.36],[.42,.18,1],[0,Math.PI/2,0]),P(G.pl,L.panel,[-.142,.92,.36],[.42,.18,1],[0,-Math.PI/2,0]),
       P(G.box,wh,[0,1.0,.82],[.16,.03,.5],[-.12,0,0]),P(G.box,blk,[0,1.06,.78],[.22,.03,.3]),
       P(G.box,M('#1f4fe0',{e:1}),[-.13,1.0,-.84],[.07,.05,.04]),P(G.box,M('#1f4fe0',{e:1}),[.13,1.0,-.84],[.07,.05,.04]));
-  }else{const bm=cm&&!it?.mc?CAMO():M(c1,{r:.4});o.push(P(G.box,bm,[0,1.0,-.28],[.38,.26,.5]),P(G.box,bm,[0,.98,-.84],[.17,.03,.62],[.12,0,0]),P(G.box,bm,[0,.92,.36],[.28,.18,.42]),P(G.box,M('#fffbe6',{e:1}),[0,1.1,-.82],[.16,.14,.05],[.35,0,0]));}
+  }else{const bm=cm&&!it?.mc?CAMO():M(c1,{r:.4});o.push(P(G.box,bm,[0,1.0,-.28],[.38,.26,.5]),P(G.box,bm,[0,.98,-.84],[.17,.03,.62],[.12,0,0]),P(G.box,bm,[0,.92,.36],[.28,.18,.42]),P(G.box,M('#fffbe6',{e:1}),[0,1.1,-.82],[.16,.14,.05],[.35,0,0]));if(bl)o.push(P(G.box,M(c2),[0,1.13,-.8],[.34,.34,.05],[.35,0,0]),P(G.box,M(c2),[0,.92,.36],[.29,.05,.43]),P(G.box,M('#1f4fe0',{e:1}),[-.13,1.0,-.84],[.07,.05,.04]),P(G.box,M('#1f4fe0',{e:1}),[.13,1.0,-.84],[.07,.05,.04]))}
   o.push(P(G.box,blk,[0,1.06,.22],[.26,.09,.82]),P(G.box,blk,[0,1.24,-.58],[.8,.035,.035]),P(G.box,blk,[-.36,1.3,-.56],[.03,.18,.03]),P(G.box,blk,[.36,1.3,-.56],[.03,.18,.03]),
     P(G.box,M('#c01818',{e:1}),[0,1.0,1.06],[.12,.07,.03]));
   if(v.endsWith('conductor'))o.push(...shift(person(cm?'camuflado':'motorista','sentado',OV(it)),0,-.08,.25));
@@ -372,7 +372,7 @@ const T={
   camioneta:{n:'Camioneta',vars:{fluor:'Policial flúor',negro:'Policial negra',rojo:'Roja',camuflado:'Camuflada',blanco:'Blanca',gris:'Gris'},size:[2,5.4],sp:[3.4,7],k:'veh',make:(v,it)=>pickup(v,it)},
   trafic:{n:'Trafic / Combi',vars:{policial:'Policial',rojo:'Roja',camuflado:'Camuflada',blanco:'Combi blanca',ambulancia:'Ambulancia'},size:[2.1,5.2],sp:[3.4,7],k:'veh',make:(v,it)=>van(v,it)},
   camion:{n:'Camión',vars:{infanteria:'Infantería',rojo:'Rojo',jaula:'Camión jaula',camuflado:'Camuflado (lona)',carga:'Carga'},size:[2.6,8.8],sp:[4.2,11],k:'veh',make:(v,it)=>truck(v,it)},
-  moto:{n:'Moto',vars:{policial_conductor:'Policial con motorista',policial:'Policial sin conductor',camuflado_conductor:'Camuflada con conductor',camuflado:'Camuflada sin conductor',civil:'Particular'},size:[.85,2.2],sp:[1.6,3],k:'moto',uni:'motorista',make:(v,it)=>moto(v,it)},
+  moto:{n:'Moto',vars:{policial_conductor:'Policial con motorista',policial:'Policial sin conductor',blanca_conductor:'Blanca con motorista',blanca:'Blanca sin conductor',camuflado_conductor:'Camuflada con conductor',camuflado:'Camuflada sin conductor',civil:'Particular'},size:[.85,2.2],sp:[1.6,3],k:'moto',uni:'motorista',make:(v,it)=>moto(v,it)},
   bici:{n:'Bicicleta',vars:{policial:'Policial con ciclista',civil:'Sin ciclista'},size:[.6,1.8],sp:[1.2,2.6],k:'bici',uni:'ciclista',make:(v,it)=>bike(v,it)},
   banda:{n:'Banda de música',vars:{mixta:'Mixta (por filas)',trompeta:'Trompetas',tambor:'Tambores',bombo:'Bombos',platillos:'Platillos',tuba:'Tubas',director:'Tambor mayor'},size:[.7,.6],sp:[1.1,1.3],k:'pol',uni:'banda',make:(v,it)=>musico(v==='mixta'?'trompeta':v,it),rowMake:(v,r,it)=>musico(v==='mixta'?MIX[r%MIX.length]:v,it)},
   palco:{n:'Palco',size:[13,6.6],sp:[14,8],make:palco},
@@ -385,7 +385,7 @@ const T={
 };
 const CATS=[
   ['PERSONAL',[['persona','policia',1,1,'Efectivo','#2b3f66'],['persona','policia',4,10,'Formación','#2b3f66'],['persona','tactico',4,8,'Infantería','#1f2226'],['persona','camuflado',4,8,'Camuflado','#3b4a2c'],['abanderado','argentina',1,5,'Abanderados','#74acdf'],['binomio',null,1,1,'Binomio K9','#6b4a2a'],['banda','mixta',6,8,'Banda de música','#7d1b22'],['banda','director',1,1,'Tambor mayor','#d9b44a'],['civil','autoridad',1,1,'Autoridad','#2a2b30'],['civil','civil',5,12,'Público','#5d7fa3']]],
-  ['VEHÍCULOS',[['camioneta','fluor',1,1,'Camioneta flúor','#c8f000'],['camioneta','negro',1,1,'Camioneta negra','#141619'],['camioneta','rojo',1,1,'Camioneta roja','#b3201c'],['trafic','policial',1,1,'Trafic','#eef1f4'],['trafic','ambulancia',1,1,'Ambulancia','#c81e1e'],['camion','infanteria',1,1,'Camión infantería','#23314f'],['camion','jaula',1,1,'Camión jaula','#6d747d'],['moto','policial_conductor',1,1,'Moto','#eef1f4'],['moto','policial_conductor',2,5,'Formación de motos','#c8f000'],['bici','policial',1,1,'Bicicleta','#1c3c8c']]],
+  ['VEHÍCULOS',[['camioneta','fluor',1,1,'Camioneta flúor','#c8f000'],['camioneta','negro',1,1,'Camioneta negra','#141619'],['camioneta','rojo',1,1,'Camioneta roja','#b3201c'],['trafic','policial',1,1,'Trafic','#eef1f4'],['trafic','ambulancia',1,1,'Ambulancia','#c81e1e'],['camion','infanteria',1,1,'Camión infantería','#23314f'],['camion','jaula',1,1,'Camión jaula','#6d747d'],['moto','policial_conductor',1,1,'Moto','#eef1f4'],['moto','policial_conductor',2,5,'Formación de motos','#c8f000'],['moto','blanca_conductor',1,1,'Moto blanca','#f4f6f8'],['bici','policial',1,1,'Bicicleta','#1c3c8c']]],
   ['LOGÍSTICA',[['palco',null,1,1,'Palco','#3a3f4a'],['bandera','argentina',1,1,'Mástil','#74acdf'],['valla',null,1,6,'Vallado','#9aa2ab'],['cono',null,1,5,'Conos','#ff6a13'],['carpa','policial',1,1,'Carpa','#14234a'],['perro',null,1,1,'Can suelto','#6b4a2a']]],
   ['CROQUIS',[['sector',null,1,1,'Sector rotulado','#1e2bd6'],['ruta',null,1,1,'Recorrido de desfile','#ffd24a']]]
 ];
@@ -596,7 +596,7 @@ function renderProps(){
   <div class="row2"><div class="f"><label for="pSx">Separación lateral (m)</label><input id="pSx" type="number" step=".1" min=".3" value="${it.sx??t.sp[0]}"></div><div class="f"><label for="pSz">Entre filas (m)</label><input id="pSz" type="number" step=".1" min=".3" value="${it.sz??t.sp[1]}"></div></div>
   <div class="row2"><div class="f"><label for="pUa">Giro de cada unidad</label><select id="pUa">${[0,45,90,-45,180].map(a=>`<option value="${a}"${a==it.ua?' selected':''}>${a}°</option>`).join('')}</select></div><div class="f"><label for="pE">Elevación (m)</label><input id="pE" type="number" step=".1" min="0" value="${it.e||0}"></div></div>`}
   ${['camioneta','trafic','camion'].includes(it.t)&&it.v!=='camuflado'?`<div class="f"><label for="pBc">Color de carrocería</label><div style="display:flex;gap:6px"><input id="pBc" type="color" value="${it.bc||{rojo:'#b3201c',negro:'#141619',gris:'#7c838c'}[it.v]||'#eef1f4'}" style="flex:1"><button class="btn" id="pBcR">Restablecer</button></div></div>`:''}
-  ${['moto','bici'].includes(it.t)?`<div class="row2"><div class="f"><label for="pMc">${it.t==='moto'?'Color principal (tanque)':'Color de la bicicleta'}</label><input id="pMc" type="color" value="${it.mc||(it.t==='moto'?(it.v.startsWith('policial')?'#c8f000':'#262a30'):(it.v==='civil'?'#aa3333':'#1c3c8c'))}"></div>${it.t==='moto'?`<div class="f"><label for="pMc2">Color secundario (frente)</label><input id="pMc2" type="color" value="${it.mc2||(it.v.startsWith('policial')?'#0f1f5c':'#1c1c1c')}"></div>`:''}</div>`:''}
+  ${['moto','bici'].includes(it.t)?`<div class="row2"><div class="f"><label for="pMc">${it.t==='moto'?'Color principal (tanque)':'Color de la bicicleta'}</label><input id="pMc" type="color" value="${it.mc||(it.t==='moto'?(it.v.startsWith('policial')?'#c8f000':it.v.startsWith('blanca')?'#f4f6f8':'#262a30'):(it.v==='civil'?'#aa3333':'#1c3c8c'))}"></div>${it.t==='moto'?`<div class="f"><label for="pMc2">Color secundario (frente)</label><input id="pMc2" type="color" value="${it.mc2||(/^(policial|blanca)/.test(it.v)?'#0f1f5c':'#1c1c1c')}"></div>`:''}</div>`:''}
   ${!ru&&t.uni?(()=>{const u=UNIF[t.uni===1?it.v:t.uni]||UNIF.policia;return`<div class="f"><label>${it.t==='moto'?'Colores del motorista':it.t==='bici'?'Colores del ciclista':'Colores del uniforme'}</label><div class="row2" style="grid-template-columns:repeat(${u.v?4:3},1fr)"><input id="pUc" type="color" value="${it.uc||u.s}" title="Chaqueta" aria-label="Color de chaqueta"><input id="pPc" type="color" value="${it.pc||u.p}" title="Pantalón" aria-label="Color de pantalón"><input id="pHc" type="color" value="${it.hc||u.h||'#141c30'}" title="Gorra o casco" aria-label="Color de gorra">${u.v?`<input id="pVc" type="color" value="${it.vc||u.v}" title="Chaleco" aria-label="Color de chaleco">`:''}</div>
   <p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Chaqueta · Pantalón · ${u.hat==='casco'?'Casco':'Gorra'}${u.v?' · Chaleco':''} <button class="btn" id="pUr" style="height:28px;margin-left:6px">Restablecer</button></p></div>`})():''}
   ${sec||ru?'':`<details class="f" id="pCart" ${it.lb||it.lt||it.lf||it.lz||it.ln?'open':''}><summary style="cursor:pointer;color:var(--gold);font-weight:600">Aspecto del cartel flotante</summary>
