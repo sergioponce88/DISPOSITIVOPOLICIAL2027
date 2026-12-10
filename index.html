@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 19:20</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 19:30</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -504,7 +504,7 @@ function build(it){
     if(it.units?.length){const v=new THREE.Vector3(),hh=it.t==='moto'?2.3:it.t==='camion'?3.8:2.6;g.userData.upos=[];
       ups.forEach((m,i)=>{const u=it.units[i];if(!u)return;v.setFromMatrixPosition(m);g.userData.upos.push([v.x,v.z,u]);
         const c=textCanvas(unitTxt(u),'#14234a','#ffffff',40),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
-        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,sizeAttenuation:false,depthTest:false}));sp.renderOrder=9;const k=.019*c.height/(40*1.45);sp.scale.set(k*c.width/c.height,k,1);
+        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));sp.renderOrder=9;const k=.42*c.height/(40*1.45);sp.scale.set(k*c.width/c.height,k,1);
         sp.position.set(v.x,hh,v.z);sp.name='ulbl';sp.visible=showLbl;g.add(sp)})}
     w=((it.cols||1)-1)*(it.sx??t.sp[0])+Math.max(t.size[0],t.size[1]);d=((it.rows||1)-1)*(it.sz??t.sp[1])+Math.max(t.size[0],t.size[1]);
     h=it.t==='palco'?5:it.t==='bandera'?8.4:it.t==='camion'?3.4:2.2;
@@ -864,6 +864,8 @@ function croquis2D(fondo){
     const px=(v.x+1)/2*W,py=HD+(1-v.y)/2*MH,lc=textCanvas(lblText(it),it.ln?'none':(it.lb||'#1e2bd6'),it.lt||'#ffffff',46,it.lf||'Barlow Condensed'),hh2=38*(it.lz||100)/100*lc.height/(46*1.45),ww=hh2*lc.width/lc.height;
     x.drawImage(lc,px-ww/2,Math.max(HD,py-hh2-8),ww,hh2)});
   items.forEach(it=>{const g=objs.get(it.id);if(!g?.userData.upos)return;g.updateMatrixWorld();x.font='700 15px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';
+    const P2=([ux,uz])=>{const w=g.localToWorld(new THREE.Vector3(ux,0,uz)).project(cam);return[(w.x+1)/2*W,(1-w.y)/2*MH]},up=g.userData.upos;
+    if(up.length>1){let md=1e9;for(let i=1;i<up.length;i++){const a=P2(up[i-1]),b=P2(up[i]);md=Math.min(md,Math.hypot(a[0]-b[0],a[1]-b[1]))}if(md<30)return}
     for(const[ux,uz,u]of g.userData.upos){const w=g.localToWorld(new THREE.Vector3(ux,0,uz)).project(cam),px=(w.x+1)/2*W,py=HD+(1-w.y)/2*MH,t=tucTxt(String(u).split(/\s*[-–]\s*/)[0]).replace('TUC ',''),tw=x.measureText(t).width+8;
       x.fillStyle='#14234aee';x.fillRect(px-tw/2,py-20,tw,16);x.fillStyle='#fff';x.fillText(t,px,py-12)}});
   // cabecera
