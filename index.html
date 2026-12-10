@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 17:55</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 18:00</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -622,7 +622,10 @@ let down=null,drag=null,rotDrag=false,placeRot=0;
 function setPtr(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera)}
 function groundAt(e){setPtr(e);if(tiles&&!drag){const h=ray.intersectObject(tilesWrap,true)[0];if(h)return h.point.clone()}return ray.ray.intersectPlane(gPlane.set(gPlane.normal,-(tiles&&drag?gy(cur().x,cur().z):0)),hitP)?hitP.clone():null}
 function pickItem(e){setPtr(e);const hs=ray.intersectObjects([...objs.values()],true).filter(h=>h.object.visible&&!h.object.isSprite&&h.object.name!=='ring'&&h.object.parent?.name!=='rot');
-  for(const h of hs){let o=h.object;while(o&&o.userData.id===undefined)o=o.parent;if(o)return o.userData.id}return null}
+  for(const h of hs){let o=h.object;while(o&&o.userData.id===undefined)o=o.parent;if(o)return o.userData.id}
+  const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector3();let best=null,bd=28;
+  objs.forEach((g,id)=>{v.setFromMatrixPosition(g.matrixWorld).project(camera);if(v.z>1)return;const d=Math.hypot((v.x+1)/2*r.width+r.left-e.clientX,(1-v.y)/2*r.height+r.top-e.clientY);if(d<bd){bd=d;best=id}});
+  return best}
 function pickLabel(e){if(!showLbl)return null;setPtr(e);const ls=[];objs.forEach(g=>{const l=g.getObjectByName('lbl');if(l&&l.visible)ls.push(l)});
   const h=ray.intersectObjects(ls,false)[0];return h?h.object.parent.userData.id:null}
 function openCartel(){const d=$('#pCart');if(d){d.open=true;d.scrollIntoView({block:'nearest',behavior:'smooth'})}}
