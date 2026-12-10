@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 17:35</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 17:45</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -207,26 +207,30 @@ function lightbar(o,y,z,w=1.2){o.push(P(G.box,M('#e02020',{e:1}),[-w/4,y,z],[w/2
 function lamps(o,x,y,zf,zr){for(const s of[-1,1])o.push(P(G.box,M('#fffbe6',{e:1}),[s*x,y,zf],[.32,.1,.03]),P(G.box,M('#c01818',{e:1}),[s*x,y,zr],[.22,.14,.03]));return o}
 const PICK={fluor:{b:'#eef1f4',st:'#c8f000',st2:'#1c3c8c',lb:1},negro:{b:'#141619',lb:1,m:.4},blanco:{b:'#eceff2'},gris:{b:'#7c838c',m:.4}};
 /* Ploteo institucional del móvil flúor */
-const FL='#c8f000',AZ='#14287a',LV={};
+const FL='#c8f000',AZ='#0f1f5c',LV={};
 function cvs(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]}
 function shield(x,cx,cy,r){x.fillStyle='#c9ced6';x.strokeStyle='#14287a';x.lineWidth=r*.12;x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r*.85,cy-r*.55);x.lineTo(cx+r*.75,cy+r*.45);x.lineTo(cx,cy+r);x.lineTo(cx-r*.75,cy+r*.45);x.lineTo(cx-r*.85,cy-r*.55);x.closePath();x.fill();x.stroke();
   x.fillStyle='#14287a';x.beginPath();x.arc(cx,cy,r*.32,0,7);x.fill()}
-function sideTex(num,frontRight){
+function sideTex(num,frontRight,dep){
   const W=1060,H=128,[c,x]=cvs(W,H),X=f=>frontRight?W*(1-f):W*f,fy=H*.6;
   x.fillStyle='#f4f6f8';x.fillRect(0,0,W,H);
   x.fillStyle=FL;const a=X(.08),b=X(1);x.fillRect(Math.min(a,b),0,Math.abs(b-a),fy);
+  x.fillStyle=AZ;const a2=X(0),b2=X(.1);x.fillRect(Math.min(a2,b2),0,Math.abs(b2-a2),H*.42);
   const sq=H*.09;for(let i=0,f0=X(.26),f1=X(1),x0=Math.min(f0,f1),x1=Math.max(f0,f1);x0+i*sq<x1;i++)for(let r=0;r<2;r++){x.fillStyle=(i+r)%2?'#111':'#f4f6f8';x.fillRect(x0+i*sq,fy+r*sq,sq+.5,sq+.5)}
   x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';
   x.font=`700 ${H*.42}px "Barlow Condensed",sans-serif`;x.fillText('POLICIA',X(.56),H*.33);
-  x.font=`700 ${H*.26}px "Barlow Condensed",sans-serif`;x.fillText(num,X(.15),H*.3);x.fillText('✆911',X(.9),H*.3);
+  x.font=`700 ${H*.26}px "Barlow Condensed",sans-serif`;x.fillText(num,X(.18),H*.3);x.fillText('✆911',X(.92),H*.3);
+  x.font=`700 ${H*.14}px "Barlow Condensed",sans-serif`;dep.split('|').forEach((l,i)=>x.fillText(l,X(.79),H*(.22+i*.16)));
   x.font=`600 ${H*.13}px "Barlow Condensed",sans-serif`;x.fillText('MINISTERIO DE SEGURIDAD · GOBIERNO DE TUCUMÁN',X(.56),H*.86);
   shield(x,X(.36),H*.32,H*.22);return c}
-function liv(num){
-  if(LV[num])return LV[num];const tx=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.MeshStandardMaterial({map:t,roughness:.4,metalness:.1})};
-  let[c,x]=cvs(512,300);x.fillStyle='#f4f6f8';x.fillRect(0,0,512,300);x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';x.font='700 110px "Barlow Condensed",sans-serif';x.fillText('POLICIA',256,160);const hood=tx(c);
+function liv(num,dep){
+  const key=num+'#'+dep;if(LV[key])return LV[key];const tx=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.MeshStandardMaterial({map:t,roughness:.4,metalness:.1})};
+  let[c,x]=cvs(512,300);x.fillStyle=AZ;x.fillRect(0,0,512,300);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='700 120px "Barlow Condensed",sans-serif';x.fillText('POLICÍA',256,165);const hood=tx(c);
+  [c,x]=cvs(512,80);x.fillStyle=AZ;x.fillRect(0,0,512,80);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='700 56px "Barlow Condensed",sans-serif';x.fillText('POLICÍA',256,42);const front=tx(c);
   [c,x]=cvs(512,150);x.fillStyle=AZ;x.fillRect(0,0,512,150);x.fillStyle='#fff';x.textBaseline='middle';x.font='700 54px "Barlow Condensed",sans-serif';x.textAlign='left';x.fillText('✆911',24,105);x.textAlign='right';x.fillText(num,488,105);
-  x.textAlign='center';x.font='600 26px "Barlow Condensed",sans-serif';x.fillText('GOBIERNO DE TUCUMÁN',300,38);shield(x,90,42,30);const tail=tx(c);
-  return LV[num]={r:tx(sideTex(num,true)),l:tx(sideTex(num,false)),hood,tail};
+  x.textAlign='center';x.font='600 26px "Barlow Condensed",sans-serif';x.fillText('GOBIERNO DE TUCUMÁN',330,30);x.font='500 20px "Barlow Condensed",sans-serif';x.fillText('Ministerio de Seguridad',330,56);shield(x,90,42,30);
+  x.fillStyle='#74acdf';x.fillRect(222,80,64,40);x.fillStyle='#fff';x.fillRect(222,93,64,14);x.fillStyle='#f6b40e';x.beginPath();x.arc(254,100,4,0,7);x.fill();const tail=tx(c);
+  return LV[key]={r:tx(sideTex(num,true,dep)),l:tx(sideTex(num,false,dep)),hood,front,tail};
 }
 function pickup(v,it){
   const c=PICK[v]||PICK.blanco,bm=M(c.b,{r:.35,m:c.m??.2}),o=[];
@@ -234,9 +238,9 @@ function pickup(v,it){
     P(G.box,bm,[0,1.38,-.2],[1.79,.6,.08]),
     P(G.box,bm,[-.91,1.22,1.9],[.08,.34,1.4]),P(G.box,bm,[.91,1.22,1.9],[.08,.34,1.4]),P(G.box,v==='fluor'?M(AZ):bm,[0,1.2,2.6],[1.9,.38,.08]),
     P(G.box,M('#1a1a1a'),[0,.5,-2.68],[1.95,.22,.12]),P(G.box,M('#1a1a1a'),[0,.5,2.68],[1.95,.22,.12]),P(G.box,M('#222'),[0,.85,-2.66],[1.1,.3,.04]));
-  if(v==='fluor'){const L=liv(String(it?.num||'1825'));
+  if(v==='fluor'){const L=liv(String(it?.num||'1825'),String(it?.dep??'COMISARÍA 3ª|U.R.C.').toUpperCase());
     o.push(P(G.pl,L.r,[.956,.78,0],[5.3,.64,1],[0,Math.PI/2,0]),P(G.pl,L.l,[-.956,.78,0],[5.3,.64,1],[0,-Math.PI/2,0]),
-      P(G.pl,L.hood,[0,1.096,-2.1],[1.7,1.0,1],[-Math.PI/2,0,Math.PI]),P(G.pl,L.tail,[0,1.2,2.645],[1.86,.36,1]),
+      P(G.pl,L.hood,[0,1.096,-2.07],[1.9,1.16,1],[-Math.PI/2,0,Math.PI]),P(G.pl,L.front,[0,1.0,-2.656],[1.6,.2,1],[0,Math.PI,0]),P(G.pl,L.tail,[0,1.2,2.645],[1.86,.36,1]),
       P(G.box,M(FL,{r:.4}),[-.9,1.42,1.18],[.02,.55,.06]),P(G.box,M(FL,{r:.4}),[.9,1.42,1.18],[.02,.55,.06]));
     o.push(P(G.box,M('#1f4fe0',{e:1}),[0,1.8,-.6],[1.3,.12,.26]),P(G.box,M('#111'),[0,1.75,-.6],[1.34,.04,.3]));
   }else if(c.lb)lightbar(o,1.8,-.7);
@@ -562,7 +566,7 @@ function renderProps(){
   <button class="btn" id="pLall" style="width:100%;justify-content:center">Aplicar este aspecto a todos los rótulos</button></details>`}
   ${['veh','moto'].includes(t.k)?`<div class="row2"><div class="f"><label for="pTuc">Identificación (TUC)</label><input id="pTuc" value="${esc(it.tuc||'')}" placeholder="TUC 544"></div><div class="f"><label for="pCho">Chofer</label><input id="pCho" value="${esc(it.chofer||'')}" placeholder="Cabo Albornoz Lautaro"></div></div>
   <p style="margin:-4px 0 8px;font-size:13px;color:var(--mut)">Se muestran en el cartel flotante y en las referencias del Croquis 2D.</p>`:''}
-  ${it.t==='camioneta'&&it.v==='fluor'?`<div class="f"><label for="pNum">N° de móvil (ploteo)</label><input id="pNum" value="${esc(it.num||'1825')}" maxlength="6"></div>`:''}
+  ${it.t==='camioneta'&&it.v==='fluor'?`<div class="row2"><div class="f"><label for="pNum">N° de móvil (ploteo)</label><input id="pNum" value="${esc(it.num||'1825')}" maxlength="6"></div><div class="f"><label for="pDep">Dependencia (ploteo)</label><input id="pDep" value="${esc((it.dep??'Comisaría 3ª|U.R.C.').replace('|',' / '))}" placeholder="Comisaría 3ª / U.R.C."></div></div>`:''}
   ${hasR&&!ru&&!sec?`<div class="f"><label for="pOrd">Orden en desfile (0 = no desfila)</label><input id="pOrd" type="number" min="0" step="1" value="${it.ord||0}"></div>`:''}
   <div class="acts"><button class="btn" id="pDup">Duplicar</button>${ru||sec?'':'<button class="btn" id="pPov">Ver desde aquí</button>'}<button class="btn" id="pFoc">Centrar</button><button class="btn dng" id="pDel">Eliminar</button></div>`;
   p.style.display='block';
@@ -600,6 +604,7 @@ function renderProps(){
   $('#pPov')?.addEventListener('click',()=>verDesde(it));
   $('#pTuc')?.addEventListener('change',e=>up(i=>i.tuc=e.target.value.trim()));
   $('#pCho')?.addEventListener('change',e=>up(i=>i.chofer=e.target.value.trim()));
+  $('#pDep')?.addEventListener('change',e=>up(i=>i.dep=e.target.value.split('/').map(t=>t.trim()).filter(Boolean).slice(0,2).join('|')));
   $('#pNum')?.addEventListener('change',e=>up(i=>i.num=e.target.value.trim().slice(0,6)||'1825'));
   $('#pDup').onclick=dup;$('#pDel').onclick=del;$('#pFoc').onclick=()=>{controls.target.set(it.x,0,it.z);camera.position.set(it.x+25,30,it.z+35)};
 }
