@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 17:25</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 17:35</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -438,11 +438,14 @@ function unitPositions(it){
 }
 const FONTS=['Barlow Condensed','Oswald','Anton','Roboto','Roboto Slab','Arial'];
 function textCanvas(txt,bg='#1e2bd6',fg='#fff',fs=46,ff='Barlow Condensed'){
-  const c=document.createElement('canvas'),x=c.getContext('2d');x.font=`700 ${fs}px "${ff}",sans-serif`;
-  const w=Math.ceil(x.measureText(txt).width)+fs*.8;c.width=w;c.height=fs*1.45;
+  const L=String(txt).split('\n'),c=document.createElement('canvas'),x=c.getContext('2d'),F=i=>`${i?600:700} ${i?Math.round(fs*.72):fs}px "${ff}",sans-serif`,lh=i=>(i?fs*.72:fs)*1.25;
+  let w=0;L.forEach((t,i)=>{x.font=F(i);w=Math.max(w,x.measureText(t).width)});c.width=Math.ceil(w+fs*.8);c.height=Math.ceil(L.reduce((a,_,i)=>a+lh(i),0)+fs*.2);
   if(bg!=='none'){x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.strokeStyle='#ffffffcc';x.lineWidth=3;x.strokeRect(1.5,1.5,c.width-3,c.height-3)}
-  x.font=`700 ${fs}px "${ff}",sans-serif`;x.fillStyle=fg;x.textBaseline='middle';x.textAlign='center';if(bg==='none'){x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle='#000000cc';x.strokeText(txt,c.width/2,c.height/2+2)}x.fillText(txt,c.width/2,c.height/2+2);return c;
+  let y=fs*.1;x.textBaseline='middle';x.textAlign='center';x.fillStyle=fg;
+  L.forEach((t,i)=>{x.font=F(i);const yy=y+lh(i)/2+2;if(bg==='none'){x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle='#000000cc';x.strokeText(t,c.width/2,yy)}x.fillText(t,c.width/2,yy);y+=lh(i)});return c;
 }
+const tucTxt=t=>{t=String(t||'').trim().toUpperCase();return!t?'':/^TUC/.test(t)?t:'TUC '+t};
+const lblText=it=>[it.label,tucTxt(it.tuc),it.chofer].filter(Boolean).join('\n').toUpperCase();
 const ARW=(()=>{const sh=new THREE.Shape();sh.moveTo(-.5,-.4);sh.lineTo(0,.6);sh.lineTo(.5,-.4);sh.lineTo(0,-.15);sh.closePath();const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);g.rotateY(Math.PI);g.scale(1,1,-1);return g})();
 function sectorCanvas(it,w,d){
   const W=1024,H=Math.max(64,Math.min(2048,Math.round(W*d/w))),c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
@@ -481,10 +484,10 @@ function build(it){
   const stick=new THREE.Mesh(G.box,hm);stick.scale.set(hr*.18,.05,Math.abs(hz)-hr*.8);stick.position.set(0,.6,hz/2-hr*.4);stick.renderOrder=11;
   const arc=new THREE.Mesh(new THREE.TorusGeometry(hr*1.6,hr*.14,6,24,Math.PI*1.4),hm);arc.rotation.x=-Math.PI/2;arc.rotation.z=-Math.PI*.2+Math.PI/2;arc.position.set(0,.6,hz);arc.renderOrder=11;
   rh.add(stick,knob,arc);rh.position.set(cx,0,cz);g.add(rh);
-  if(it.label&&it.t!=='sector'){
-    const c=textCanvas(it.label.toUpperCase(),it.ln?'none':(it.lb||'#1e2bd6'),it.lt||'#ffffff',46,it.lf||'Barlow Condensed'),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  if(lblText(it)&&it.t!=='sector'){
+    const c=textCanvas(lblText(it),it.ln?'none':(it.lb||'#1e2bd6'),it.lt||'#ffffff',46,it.lf||'Barlow Condensed'),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
     const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,sizeAttenuation:false,depthTest:false}));s.renderOrder=10;
-    const k=.032*(it.lz||100)/100;s.scale.set(k*c.width/c.height,k,1);s.position.set(0,h+1.5,0);s.name='lbl';s.visible=showLbl;g.add(s);
+    const k=.032*(it.lz||100)/100*c.height/(46*1.45);s.scale.set(k*c.width/c.height,k,1);s.position.set(0,h+1.5,0);s.name='lbl';s.visible=showLbl;g.add(s);
   }
   g.position.set(it.x,(it.e||0)+gy(it.x,it.z),it.z);g.rotation.y=-(it.r||0)*D2R;
   scene.add(g);objs.set(it.id,g);
@@ -557,6 +560,8 @@ function renderProps(){
   <div class="row2"><div class="f"><label for="pLf">Fuente</label><select id="pLf">${FONTS.map(f=>`<option${f===(it.lf||'Barlow Condensed')?' selected':''}>${f}</option>`).join('')}</select></div><div class="f"><label for="pLz">Tamaño (%)</label><input id="pLz" type="number" min="30" max="300" step="10" value="${it.lz||100}"></div></div>
   <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:8px"><input id="pLn" type="checkbox" ${it.ln?'checked':''} style="width:20px;height:20px">Sin fondo (solo letras)</label>
   <button class="btn" id="pLall" style="width:100%;justify-content:center">Aplicar este aspecto a todos los rótulos</button></details>`}
+  ${['veh','moto'].includes(t.k)?`<div class="row2"><div class="f"><label for="pTuc">Identificación (TUC)</label><input id="pTuc" value="${esc(it.tuc||'')}" placeholder="TUC 544"></div><div class="f"><label for="pCho">Chofer</label><input id="pCho" value="${esc(it.chofer||'')}" placeholder="Cabo Albornoz Lautaro"></div></div>
+  <p style="margin:-4px 0 8px;font-size:13px;color:var(--mut)">Se muestran en el cartel flotante y en las referencias del Croquis 2D.</p>`:''}
   ${it.t==='camioneta'&&it.v==='fluor'?`<div class="f"><label for="pNum">N° de móvil (ploteo)</label><input id="pNum" value="${esc(it.num||'1825')}" maxlength="6"></div>`:''}
   ${hasR&&!ru&&!sec?`<div class="f"><label for="pOrd">Orden en desfile (0 = no desfila)</label><input id="pOrd" type="number" min="0" step="1" value="${it.ord||0}"></div>`:''}
   <div class="acts"><button class="btn" id="pDup">Duplicar</button>${ru||sec?'':'<button class="btn" id="pPov">Ver desde aquí</button>'}<button class="btn" id="pFoc">Centrar</button><button class="btn dng" id="pDel">Eliminar</button></div>`;
@@ -593,6 +598,8 @@ function renderProps(){
   $('#pPts')?.addEventListener('click',()=>{placing=rutaKey;drawRoute=it;select(null);markCat()});
   $('#pUndoPt')?.addEventListener('click',()=>{if(it.pts.length>2){it.pts.pop();build(it);selVis(objs.get(it.id),true);commit();renderProps()}});
   $('#pPov')?.addEventListener('click',()=>verDesde(it));
+  $('#pTuc')?.addEventListener('change',e=>up(i=>i.tuc=e.target.value.trim()));
+  $('#pCho')?.addEventListener('change',e=>up(i=>i.chofer=e.target.value.trim()));
   $('#pNum')?.addEventListener('change',e=>up(i=>i.num=e.target.value.trim().slice(0,6)||'1825'));
   $('#pDup').onclick=dup;$('#pDel').onclick=del;$('#pFoc').onclick=()=>{controls.target.set(it.x,0,it.z);camera.position.set(it.x+25,30,it.z+35)};
 }
@@ -807,8 +814,8 @@ function croquis2D(fondo){
   if(fondo==='blanco'){x.strokeStyle='#c9ced6';x.lineWidth=2;x.strokeRect(1,HD+1,W-2,MH-2)}
   // rótulos
   const v=new THREE.Vector3();
-  items.forEach(it=>{if(!it.label||it.t==='sector')return;const g=objs.get(it.id);v.set(it.x,0,it.z);if(it.t==='ruta'){g.updateMatrixWorld();v.copy(g.localToWorld(new THREE.Vector3(...[it.pts[0][0],0,it.pts[0][1]])))}v.project(cam);
-    const px=(v.x+1)/2*W,py=HD+(1-v.y)/2*MH,lc=textCanvas(it.label.toUpperCase(),it.ln?'none':(it.lb||'#1e2bd6'),it.lt||'#ffffff',46,it.lf||'Barlow Condensed'),hh2=38*(it.lz||100)/100,ww=hh2*lc.width/lc.height;
+  items.forEach(it=>{if(!lblText(it)||it.t==='sector')return;const g=objs.get(it.id);v.set(it.x,0,it.z);if(it.t==='ruta'){g.updateMatrixWorld();v.copy(g.localToWorld(new THREE.Vector3(...[it.pts[0][0],0,it.pts[0][1]])))}v.project(cam);
+    const px=(v.x+1)/2*W,py=HD+(1-v.y)/2*MH,lc=textCanvas(lblText(it),it.ln?'none':(it.lb||'#1e2bd6'),it.lt||'#ffffff',46,it.lf||'Barlow Condensed'),hh2=38*(it.lz||100)/100*lc.height/(46*1.45),ww=hh2*lc.width/lc.height;
     x.drawImage(lc,px-ww/2,Math.max(HD,py-hh2-8),ww,hh2)});
   // cabecera
   x.fillStyle='#2f3338';x.fillRect(0,0,W,HD);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';
@@ -825,10 +832,10 @@ function croquis2D(fondo){
   // referencias
   const fy=HD+MH;x.fillStyle='#b9975b';x.fillRect(60,fy+24,W-120,64);x.fillStyle='#fff';x.textAlign='left';x.font='700 44px "Barlow Condensed"';x.fillText('REFERENCIAS',90,fy+72);
   const k=counts();x.textAlign='right';x.font='600 28px Barlow';x.fillText(`Efectivos: ${k.pol} · Móviles: ${k.veh} · Motos: ${k.moto} · Bicicletas: ${k.bici} · Canes: ${k.can}`,W-90,fy+68);
-  const refs=items.filter(i=>i.label&&!['ruta'].includes(i.t)),cols=3,cw=(W-120)/cols,per=Math.ceil(refs.length/cols)||1,rh=Math.min(40,300/per);
+  const refs=items.filter(i=>lblText(i)&&!['ruta'].includes(i.t)),cols=3,cw=(W-120)/cols,per=Math.ceil(refs.length/cols)||1,rh=Math.min(40,300/per);
   x.textAlign='left';refs.forEach((it,i)=>{const col=Math.floor(i/per),row=i%per,tx=60+col*cw,ty=fy+120+row*rh;
     const n=(it.rows||1)*(it.cols||1),T0=T[it.t];x.fillStyle=it.t==='sector'?(it.col||'#1e2bd6'):(it.lb||'#1e2bd6');x.fillRect(tx,ty,26,Math.min(26,rh-6));
-    x.fillStyle='#1b2333';x.font=`600 ${Math.min(26,rh-8)}px Barlow`;let tt=`${it.label} — ${T0.n}${T0.k&&n>1?` (${n})`:''}`;while(x.measureText(tt).width>cw-50&&tt.length>8)tt=tt.slice(0,-2);x.fillText(tt,tx+36,ty+Math.min(22,rh-10))});
+    x.fillStyle='#1b2333';x.font=`600 ${Math.min(26,rh-8)}px Barlow`;let tt=`${[it.label,tucTxt(it.tuc),it.chofer].filter(Boolean).join(' · ')} — ${T0.n}${T0.k&&n>1?` (${n})`:''}`;while(x.measureText(tt).width>cw-50&&tt.length>8)tt=tt.slice(0,-2);x.fillText(tt,tx+36,ty+Math.min(22,rh-10))});
   x.fillStyle='#8a6d3b';x.textAlign='center';x.font='500 24px Barlow';x.fillText('Escala gráfica aproximada · Elaborado con Croquis 3D',W/2,c.height-18);
   return c;
 }
