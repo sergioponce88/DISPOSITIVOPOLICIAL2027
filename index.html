@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 19:40</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 19:50</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -242,7 +242,7 @@ function liv(num,dep){
   return LV[key]={r:tx(sideTex(num,true,dep)),l:tx(sideTex(num,false,dep)),hood,front,tail};
 }
 function pickup(v,it){
-  const c=PICK[v]||PICK.blanco,bm=M(c.b,{r:.35,m:c.m??.2}),o=[];
+  const cm=v==='camuflado',c=PICK[v]||PICK.blanco,bm=cm?CAMO():M(c.b,{r:.35,m:c.m??.2}),o=[];
   o.push(P(G.box,bm,[0,.76,0],[1.9,.66,5.3]),P(G.box,GLASS(),[0,1.38,-.2],[1.76,.6,2.7]),P(G.box,bm,[0,1.7,-.2],[1.8,.08,2.5]),
     P(G.box,bm,[0,1.38,-.2],[1.79,.6,.08]),
     P(G.box,bm,[-.91,1.22,1.9],[.08,.34,1.4]),P(G.box,bm,[.91,1.22,1.9],[.08,.34,1.4]),P(G.box,v==='fluor'?M(AZ):bm,[0,1.2,2.6],[1.9,.38,.08]),
@@ -257,18 +257,18 @@ function pickup(v,it){
   lamps(o,.62,.92,-2.66,2.66);return wheels(o,[-1.65,1.65],.86,.39,.78,.28);
 }
 function van(v){
-  const amb=v==='ambulancia',bm=M('#eef1f4',{r:.35,m:.2}),o=[];
+  const amb=v==='ambulancia',bm=v==='camuflado'?CAMO():M('#eef1f4',{r:.35,m:.2}),o=[];
   o.push(P(G.box,bm,[0,1.3,.1],[2,1.85,4.9]),P(G.box,GLASS(),[0,1.75,-2.37],[1.86,.72,.06]),P(G.box,GLASS(),[0,1.8,0],[2.02,.52,3.4]),
     P(G.box,bm,[0,.85,-2.5],[1.96,.9,.4]),P(G.box,M('#1a1a1a'),[0,.45,-2.72],[2,.22,.1]));
   if(v==='policial')o.push(P(G.box,M('#1c3c8c'),[0,1.05,.1],[2.02,.22,4.7]),P(G.box,M('#c8f000'),[0,1.25,.1],[2.02,.1,4.7]));
   if(amb)o.push(P(G.box,M('#c81e1e'),[0,1.1,.1],[2.02,.24,4.7]));
-  if(v!=='blanco')lightbar(o,2.3,-1.9,1.3);
+  if(v!=='blanco'&&v!=='camuflado')lightbar(o,2.3,-1.9,1.3);
   lamps(o,.68,.95,-2.73,2.56);return wheels(o,[-1.75,1.6],.9,.36,.7,.26);
 }
 function truck(v){
-  const o=[],cab=M('#e9ecef',{r:.4,m:.2}),dk=M('#25282c');
+  const cm=v==='camuflado',o=[],cab=cm?CAMO():M('#e9ecef',{r:.4,m:.2}),dk=M('#25282c');
   o.push(P(G.box,dk,[0,.75,.3],[1.1,.3,8.2]),P(G.box,cab,[0,1.72,-3.3],[2.4,2.1,2.0]),P(G.box,GLASS(),[0,2.2,-4.31],[2.2,.85,.05]),
-    P(G.box,GLASS(),[0,2.2,-3.45],[2.42,.6,1.1]),P(G.box,M('#1c3c8c'),[0,1.15,-3.3],[2.42,.25,2.02]),P(G.box,dk,[0,.62,-4.4],[2.45,.3,.15]));
+    P(G.box,GLASS(),[0,2.2,-3.45],[2.42,.6,1.1]),P(G.box,cm?CAMO():M('#1c3c8c'),[0,1.15,-3.3],[2.42,.25,2.02]),P(G.box,dk,[0,.62,-4.4],[2.45,.3,.15]));
   if(v==='jaula'){
     const mt=M('#6d747d',{m:.5,r:.4});
     o.push(P(G.box,mt,[0,1.0,1.15],[2.5,.18,5.8]),P(G.box,mt,[0,3.25,1.15],[2.5,.08,5.8]),P(G.box,M('#33373d'),[0,3.3,1.15],[2.4,.04,5.6]));
@@ -276,11 +276,11 @@ function truck(v){
     for(let x=-1.1;x<=1.11;x+=.37)o.push(P(G.box,mt,[x,2.12,4.02],[.06,2.2,.06]));
     for(const y of[1.6,2.4])for(const s of[-1,1])o.push(P(G.box,mt,[s*1.22,y,1.15],[.07,.07,5.8]));
   }else{
-    const lo=M(v==='infanteria'?'#23314f':'#9aa0a6',{r:.9});
+    const lo=cm?CAMO():M(v==='infanteria'?'#23314f':'#9aa0a6',{r:.9});
     o.push(P(G.box,M('#33373d'),[0,1.0,1.15],[2.5,.18,5.8]),P(G.box,lo,[0,2.25,1.15],[2.5,2.3,5.8]));
     if(v==='infanteria')o.push(P(G.box,M('#c8f000'),[0,1.4,1.15],[2.52,.14,5.8]));
   }
-  lightbar(o,2.85,-3.3,1.4);lamps(o,.85,1.0,-4.32,4.06);
+  if(!cm)lightbar(o,2.85,-3.3,1.4);lamps(o,.85,1.0,-4.32,4.06);
   return wheels(o,[-3.0,2.3,3.4],1.02,.5,1.0,.36);
 }
 /* Moto enduro policial */
@@ -294,7 +294,7 @@ function motoMats(num,c1,c2){
   return MV[k]={fender,plate,sideR:side(true),sideL:side(false),panel:panel()};
 }
 function moto(v,it){
-  const pol=v.startsWith('policial'),o=[],c1=it?.mc||(pol?FL:'#262a30'),c2=it?.mc2||(pol?AZ:'#1c1c1c'),mt=M('#c8ccd2',{m:.8,r:.3}),blk=M('#16181b',{r:.6}),wh=M('#f4f6f8',{r:.4});
+  const pol=v.startsWith('policial'),cm=v.startsWith('camuflado'),o=[],c1=it?.mc||(pol?FL:'#262a30'),c2=it?.mc2||(pol?AZ:'#1c1c1c'),mt=M('#c8ccd2',{m:.8,r:.3}),blk=M('#16181b',{r:.6}),wh=M('#f4f6f8',{r:.4});
   for(const[z,d]of[[-.74,.78],[.7,.72]])o.push(P(G.cyl,TIRE(),[0,d/2,z],[d,.11,d],[0,0,Math.PI/2]),P(G.cyl,mt,[0,d/2,z],[d*.82,.115,d*.82],[0,0,Math.PI/2]),P(G.cyl,M('#2b2e33'),[0,d/2,z],[d*.72,.12,d*.72],[0,0,Math.PI/2]),P(G.cyl,mt,[0,d/2,z],[.14,.16,.14],[0,0,Math.PI/2]));
   for(const x of[-.08,.08])o.push(P(G.cyl,mt,[x,.78,-.63],[.045,.85,.045],[.42,0,0]));
   o.push(P(G.box,mt,[0,.4,.38],[.2,.05,.62],[-.12,0,0]),P(G.box,M('#9aa0a6',{m:.6}),[0,.56,-.06],[.26,.32,.34]),P(G.box,mt,[0,.47,-.1],[.24,.14,.4]),
@@ -307,10 +307,10 @@ function moto(v,it){
       P(G.box,wh,[0,.92,.36],[.28,.18,.42]),P(G.pl,L.panel,[.142,.92,.36],[.42,.18,1],[0,Math.PI/2,0]),P(G.pl,L.panel,[-.142,.92,.36],[.42,.18,1],[0,-Math.PI/2,0]),
       P(G.box,wh,[0,1.0,.82],[.16,.03,.5],[-.12,0,0]),P(G.box,blk,[0,1.06,.78],[.22,.03,.3]),
       P(G.box,M('#1f4fe0',{e:1}),[-.13,1.0,-.84],[.07,.05,.04]),P(G.box,M('#1f4fe0',{e:1}),[.13,1.0,-.84],[.07,.05,.04]));
-  }else o.push(P(G.box,M(c1,{r:.4}),[0,1.0,-.28],[.38,.26,.5]),P(G.box,M(c1),[0,.98,-.84],[.17,.03,.62],[.12,0,0]),P(G.box,M(c1),[0,.92,.36],[.28,.18,.42]),P(G.box,M('#fffbe6',{e:1}),[0,1.1,-.82],[.16,.14,.05],[.35,0,0]));
+  }else{const bm=cm&&!it?.mc?CAMO():M(c1,{r:.4});o.push(P(G.box,bm,[0,1.0,-.28],[.38,.26,.5]),P(G.box,bm,[0,.98,-.84],[.17,.03,.62],[.12,0,0]),P(G.box,bm,[0,.92,.36],[.28,.18,.42]),P(G.box,M('#fffbe6',{e:1}),[0,1.1,-.82],[.16,.14,.05],[.35,0,0]));}
   o.push(P(G.box,blk,[0,1.06,.22],[.26,.09,.82]),P(G.box,blk,[0,1.24,-.58],[.8,.035,.035]),P(G.box,blk,[-.36,1.3,-.56],[.03,.18,.03]),P(G.box,blk,[.36,1.3,-.56],[.03,.18,.03]),
     P(G.box,M('#c01818',{e:1}),[0,1.0,1.06],[.12,.07,.03]));
-  if(v.endsWith('conductor'))o.push(...shift(person('motorista','sentado',OV(it)),0,-.08,.25));
+  if(v.endsWith('conductor'))o.push(...shift(person(cm?'camuflado':'motorista','sentado',OV(it)),0,-.08,.25));
   return o;
 }
 function bike(v,it){
@@ -369,10 +369,10 @@ const T={
   abanderado:{n:'Abanderado',vars:{argentina:'Bandera argentina',policia:'Bandera policial'},size:[1.6,.5],sp:[2,2],k:'pol',make:abanderado},
   binomio:{n:'Binomio K9',size:[1.4,.9],sp:[2,2],k:'k9',make:()=>[...shift(person('tactico'),-.4,0,0),...shift(dog(),.4,0,0)]},
   perro:{n:'Can',size:[.4,1],sp:[1.2,1.5],k:'can',make:dog},
-  camioneta:{n:'Camioneta',vars:{fluor:'Policial flúor',negro:'Policial negra',blanco:'Blanca',gris:'Gris'},size:[2,5.4],sp:[3.4,7],k:'veh',make:(v,it)=>pickup(v,it)},
-  trafic:{n:'Trafic / Combi',vars:{policial:'Policial',blanco:'Combi blanca',ambulancia:'Ambulancia'},size:[2.1,5.2],sp:[3.4,7],k:'veh',make:van},
-  camion:{n:'Camión',vars:{infanteria:'Infantería',jaula:'Camión jaula',carga:'Carga'},size:[2.6,8.8],sp:[4.2,11],k:'veh',make:truck},
-  moto:{n:'Moto',vars:{policial_conductor:'Policial con motorista',policial:'Policial sin conductor',civil:'Particular'},size:[.85,2.2],sp:[1.6,3],k:'moto',uni:'motorista',make:(v,it)=>moto(v,it)},
+  camioneta:{n:'Camioneta',vars:{fluor:'Policial flúor',negro:'Policial negra',camuflado:'Camuflada',blanco:'Blanca',gris:'Gris'},size:[2,5.4],sp:[3.4,7],k:'veh',make:(v,it)=>pickup(v,it)},
+  trafic:{n:'Trafic / Combi',vars:{policial:'Policial',camuflado:'Camuflada',blanco:'Combi blanca',ambulancia:'Ambulancia'},size:[2.1,5.2],sp:[3.4,7],k:'veh',make:van},
+  camion:{n:'Camión',vars:{infanteria:'Infantería',jaula:'Camión jaula',camuflado:'Camuflado (lona)',carga:'Carga'},size:[2.6,8.8],sp:[4.2,11],k:'veh',make:truck},
+  moto:{n:'Moto',vars:{policial_conductor:'Policial con motorista',policial:'Policial sin conductor',camuflado_conductor:'Camuflada con conductor',camuflado:'Camuflada sin conductor',civil:'Particular'},size:[.85,2.2],sp:[1.6,3],k:'moto',uni:'motorista',make:(v,it)=>moto(v,it)},
   bici:{n:'Bicicleta',vars:{policial:'Policial con ciclista',civil:'Sin ciclista'},size:[.6,1.8],sp:[1.2,2.6],k:'bici',uni:'ciclista',make:(v,it)=>bike(v,it)},
   banda:{n:'Banda de música',vars:{mixta:'Mixta (por filas)',trompeta:'Trompetas',tambor:'Tambores',bombo:'Bombos',platillos:'Platillos',tuba:'Tubas',director:'Tambor mayor'},size:[.7,.6],sp:[1.1,1.3],k:'pol',uni:'banda',make:(v,it)=>musico(v==='mixta'?'trompeta':v,it),rowMake:(v,r,it)=>musico(v==='mixta'?MIX[r%MIX.length]:v,it)},
   palco:{n:'Palco',size:[13,6.6],sp:[14,8],make:palco},
