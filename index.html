@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 22:00</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 11-12 20:00</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -46,7 +46,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
     <button class="btn on" id="bLbl">Rótulos</button>
     <button class="btn" id="bPlano">Plano</button>
     <button class="btn" id="bExp">Exportar</button>
-    <button class="btn" id="bAbrir">Abrir</button>
+    <button class="btn" id="bAbrir">Mis croquis</button>
     <button class="btn" id="bShare">Compartir</button>
     <button class="btn" id="bDes" style="display:none">Ver desfile</button>
     <button class="btn dng" id="bNuevo">Nuevo</button>
@@ -166,6 +166,9 @@ const UNIF={
   tactico:{s:'#1f2226',p:'#1f2226',h:'#121417',hat:'casco',v:'#2e3238'},
   rural:{s:'#6b6a45',p:'#4c4b30',h:'#3d3c25',hat:'gorra'},
   cadete:{s:'#30476f',p:'#1c2436',h:'#eef0f3',hat:'gorra',b:'#eef0f3'},
+  cadete_gala_azul:{s:'#18233f',p:'#18233f',h:'#18233f',hat:'plato',b:'#eef0f3',gl:1},
+  cadete_gala_blanca:{s:'#f3f4f6',p:'#18233f',h:'#f3f4f6',hat:'plato',b:'#c9a24a',gl:1},
+  cadete_camisa:{s:'#a9c9e8',p:'#18233f',h:'#18233f',hat:'plato',ss:1},
   bombero:{s:'#ff6a00',p:'#ff6a00',h:'#b5221d',hat:'casco',st:'#d9dde3'},
   banda:{s:'#7d1b22',p:'#1c2436',h:'#7d1b22',hat:'gorra',b:'#d9b44a'},
   autoridad:{s:'#2a2b30',p:'#2a2b30',tie:1},
@@ -199,9 +202,12 @@ function person(v,pose='pie',ov={}){
   else out.push(P(G.box,M('#111'),[0,ty-.27,0],[.44,.05,.26]));
   if(u.tie)out.push(P(G.box,M('#e8e8e8'),[0,ty+.18,-.121],[.12,.22,.01]),P(G.box,M('#7a1c24'),[0,ty+.12,-.125],[.04,.24,.01]));
   if(seat)out.push(P(G.box,SM,[-.27,ty+.02,-.18],[.11,.13,.5],[.3,0,0]),P(G.box,SM,[.27,ty+.02,-.18],[.11,.13,.5],[.3,0,0]));
+  else if(u.ss)out.push(P(G.box,SM,[-.27,ty+.17,0],[.12,.24,.14]),P(G.box,SM,[.27,ty+.17,0],[.12,.24,.14]),P(G.box,sk,[-.27,ty-.12,0],[.09,.38,.1]),P(G.box,sk,[.27,ty-.12,0],[.09,.38,.1]));
   else out.push(P(G.box,SM,[-.27,ty-.02,0],[.11,.6,.13]),P(G.box,SM,[.27,ty-.02,0],[.11,.6,.13]));
+  if(u.gl&&!seat)out.push(P(G.box,M('#f7f7f7'),[-.27,ty-.35,0],[.1,.09,.11]),P(G.box,M('#f7f7f7'),[.27,ty-.35,0],[.1,.09,.11]));
   out.push(P(G.box,sk,[0,ty+.34,0],[.09,.08,.09]),P(G.sph,sk,[0,ty+.47,0],[.22,.25,.23]));
   if(u.hat==='gorra')out.push(P(G.cyl,M(u.h),[0,ty+.6,0],[.25,.08,.25]),P(G.box,M('#111'),[0,ty+.57,-.13],[.2,.02,.1]));
+  else if(u.hat==='plato')out.push(P(G.cyl,M(u.h,{r:.5}),[0,ty+.62,-.01],[.31,.08,.31]),P(G.cyl,M('#141c30'),[0,ty+.56,0],[.25,.06,.25]),P(G.box,M('#111',{r:.3}),[0,ty+.53,-.14],[.22,.02,.12],[.15,0,0]),P(G.box,M('#c9a24a',{m:.8,r:.3}),[0,ty+.58,-.128],[.05,.05,.01]));
   else if(u.hat==='boina')out.push(P(G.sph,M(u.h,{r:.9}),[.04,ty+.57,0],[.29,.09,.28],[0,0,-.25]));
   else if(u.hat==='casco')out.push(P(G.sph,M(u.h,{r:.4}),[0,ty+.54,0],[.27,.22,.28]));
   else out.push(P(G.sph,M('#2a1d15'),[0,ty+.53,.02],[.23,.14,.23]));
@@ -415,7 +421,7 @@ const musico=(k,it)=>[...person('banda','pie',OV(it)),...INS[k]()];
 
 /* ---------- Logística ---------- */
 function mastil(v){return[P(G.box,M('#9aa0a6'),[0,.15,0],[.6,.3,.6]),P(G.cyl,M('#c8ccd2',{m:.7,r:.3}),[0,4.15,0],[.1,8,.1]),P(G.sph,M('#c9a24a',{m:.8,r:.3}),[0,8.2,0],[.18,.18,.18]),P(G.flag,flagMat(v),[.05,7.2,0],[2.7,1.7,1])]}
-function abanderado(v,it){const u=v==='policia'?'policia':'cadete',ov=OV(it);return[...person(u,'pie',ov),P(G.cyl,M('#c9a24a',{m:.6}),[.3,1.55,-.12],[.04,2.6,.04]),P(G.flag,flagMat(v),[.32,2.4,-.12],[1.4,.9,1]),
+function abanderado(v,it){const u=it?.uv||(v==='policia'?'policia':'cadete'),ov=OV(it);return[...person(u,'pie',ov),P(G.cyl,M('#c9a24a',{m:.6}),[.3,1.55,-.12],[.04,2.6,.04]),P(G.flag,flagMat(v),[.32,2.4,-.12],[1.4,.9,1]),
   ...(it?.sinEsc?[]:[...shift(person(u,'pie',ov),-.45,0,1.1),...shift(person(u,'pie',ov),.45,0,1.1)])]}
 function palco(){
   const o=[],nv=M('#14234a',{r:.9}),pl=M('#3a3f4a');
@@ -460,7 +466,7 @@ function carpa(v){const o=[],r=M(v==='sanitaria'?'#f2f2f2':'#14234a',{r:.85,ds:1
   o.push(P(G.box,M('#e7e7e7'),[0,.4,.6],[1.8,.05,.7]),P(G.box,M('#888'),[0,.2,.6],[1.7,.4,.05]));return o}
 
 /* ---------- Catálogo ---------- */
-const UV={camuflado:'Camuflado (boina roja)',policia:'Uniforme azul',fluor:'Chaleco flúor',tactico:'Táctico / Infantería',rural:'Rural',bombero:'Bombero',banda:'Banda de música',cadete:'Cadete IESP'};
+const UV={camuflado:'Camuflado (boina roja)',policia:'Uniforme azul',fluor:'Chaleco flúor',tactico:'Táctico / Infantería',rural:'Rural',bombero:'Bombero',banda:'Banda de música',cadete:'Cadete IESP',cadete_gala_azul:'Cadete – gala azul',cadete_gala_blanca:'Cadete – gala blanca',cadete_camisa:'Cadete – camisa manga corta'};
 const T={
   persona:{n:'Efectivo policial',vars:UV,size:[.6,.4],sp:[1,1.2],k:'pol',uni:1,make:(v,it)=>person(v,'pie',OV(it))},
   civil:{n:'Persona',vars:{civil:'Público',civil2:'Público (variante)',autoridad:'Autoridad'},size:[.6,.4],sp:[.9,1],k:'civ',uni:1,make:(v,it)=>person(v,'pie',OV(it))},
@@ -484,7 +490,7 @@ const T={
   ruta:{n:'Recorrido de desfile',size:[1,1],sp:[1,1]}
 };
 const CATS=[
-  ['PERSONAL',[['persona','policia',1,1,'Efectivo','#2b3f66'],['persona','policia',4,10,'Formación','#2b3f66'],['persona','tactico',4,8,'Infantería','#1f2226'],['persona','camuflado',4,8,'Camuflado','#3b4a2c'],['abanderado','argentina',1,5,'Abanderados','#74acdf'],['binomio','pastor',1,1,'Binomio K9','#6b4a2a'],['binomio','pastor',2,5,'Formación de canes','#6b4a2a'],['caballo','alazan',1,1,'Jinete','#7a4a26'],['caballo','alazan',3,6,'Formación de caballería','#7a4a26'],['banda','mixta',6,8,'Banda de música','#7d1b22'],['banda','director',1,1,'Tambor mayor','#d9b44a'],['civil','autoridad',1,1,'Autoridad','#2a2b30'],['civil','civil',5,12,'Público','#5d7fa3']]],
+  ['PERSONAL',[['persona','policia',1,1,'Efectivo','#2b3f66'],['persona','policia',4,10,'Formación','#2b3f66'],['persona','tactico',4,8,'Infantería','#1f2226'],['persona','camuflado',4,8,'Camuflado','#3b4a2c'],['persona','cadete_gala_azul',5,10,'Cadetes','#18233f'],['abanderado','argentina',1,5,'Abanderados','#74acdf'],['binomio','pastor',1,1,'Binomio K9','#6b4a2a'],['binomio','pastor',2,5,'Formación de canes','#6b4a2a'],['caballo','alazan',1,1,'Jinete','#7a4a26'],['caballo','alazan',3,6,'Formación de caballería','#7a4a26'],['banda','mixta',6,8,'Banda de música','#7d1b22'],['banda','director',1,1,'Tambor mayor','#d9b44a'],['civil','autoridad',1,1,'Autoridad','#2a2b30'],['civil','civil',5,12,'Público','#5d7fa3']]],
   ['VEHÍCULOS',[['camioneta','fluor',1,1,'Camioneta flúor','#c8f000'],['camioneta','negro',1,1,'Camioneta negra','#141619'],['camioneta','rojo',1,1,'Camioneta roja','#b3201c'],['trafic','policial',1,1,'Trafic','#eef1f4'],['trafic','ambulancia',1,1,'Ambulancia','#c81e1e'],['camion','infanteria',1,1,'Camión infantería','#17181b'],['camion','caballeria',1,1,'Camión caballería','#17181b'],['camion','jaula',1,1,'Camión jaula','#6d747d'],['moto','policial_conductor',1,1,'Moto','#eef1f4'],['moto','policial_conductor',2,5,'Formación de motos','#c8f000'],['moto','blanca_conductor',1,1,'Moto blanca','#f4f6f8'],['moto','domt_conductor',1,1,'Moto D.O.M.T.','#17181b'],['bici','policial',1,1,'Bicicleta','#1c3c8c']]],
   ['LOGÍSTICA',[['palco',null,1,1,'Palco','#3a3f4a'],['bandera','argentina',1,1,'Mástil','#74acdf'],['bano','azul',1,4,'Baños químicos','#1f5fbf'],['valla',null,1,6,'Vallado','#9aa2ab'],['cono',null,1,5,'Conos','#ff6a13'],['carpa','policial',1,1,'Carpa','#14234a'],['perro','pastor',1,1,'Can suelto','#6b4a2a']]],
   ['CROQUIS',[['sector',null,1,1,'Sector rotulado','#1e2bd6'],['ruta',null,1,1,'Recorrido de desfile','#ffd24a']]]
@@ -648,7 +654,10 @@ function renderCount(){const c=counts();$('#cuenta').innerHTML=[['Efectivos',c.p
 /* ---------- Historial y guardado ---------- */
 const hist=[];
 const snap=()=>{phases[fase].items=items;return JSON.stringify({v:3,evento:$('#evento').value,base:{...base},phases,fase,views})};
-function commit(){if(RO){renderCount();updDes();return}updDes();hist.push(snap());if(hist.length>60)hist.shift();try{localStorage.setItem('croquis3d',hist.at(-1))}catch(e){}renderCount()}
+const LIBK='croquis3d_lib';
+function libGet(){try{return JSON.parse(localStorage.getItem(LIBK)||'{}')}catch(e){return{}}}
+function libPut(name,js){try{const L=libGet();L[name]={js,t:Date.now()};localStorage.setItem(LIBK,JSON.stringify(L))}catch(e){}}
+function commit(){if(RO){renderCount();updDes();return}updDes();hist.push(snap());if(hist.length>60)hist.shift();try{localStorage.setItem('croquis3d',hist.at(-1))}catch(e){}libPut($('#evento').value.trim()||'Sin nombre',hist.at(-1));renderCount()}
 function load(json){
   const d=typeof json==='string'?JSON.parse(json):json;stopDes();
   phases=(d.phases||[{n:'Acto',items:d.items||[]}]).map(p=>({n:p.n||'Fase',items:(p.items||[]).filter(i=>T[i.t])}));fase=Math.min(d.fase||0,phases.length-1);items=phases[fase].items;views=d.views||[];
@@ -711,7 +720,7 @@ function renderProps(){
   ${(()=>{const key=it.t==='moto'&&it.v.startsWith('policial')?'motopol':it.t==='moto'&&it.v.startsWith('domt')?'domt':(it.t==='camioneta'||it.t==='camion')&&DEFN[it.v]?it.v:null;if(!key)return'';
     const dn=key==='motopol'?'0737':DEFN[key][0],dd=key==='motopol'?null:DEFN[key][1];
     return`<div class="row2"><div class="f"><label for="pNum">N° (ploteo)</label><input id="pNum" value="${esc(it.num||dn)}" maxlength="6"></div>${dd&&key!=='domt'?`<div class="f"><label for="pDep">Dependencia (ploteo)</label><input id="pDep" value="${esc((it.dep??dd).split('|').join(' / '))}"></div>`:''}</div>`})()}
-  ${it.t==='abanderado'?`<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px"><input id="pEsc" type="checkbox" ${it.sinEsc?'':'checked'} style="width:20px;height:20px">Con sus dos escoltas (detrás)</label>`:''}
+  ${it.t==='abanderado'?`<div class="f"><label for="pUv">Uniforme</label><select id="pUv">${[['','Según la bandera'],['policia','Uniforme azul'],['cadete','Cadete IESP'],['cadete_gala_azul','Cadete – gala azul'],['cadete_gala_blanca','Cadete – gala blanca'],['cadete_camisa','Cadete – camisa manga corta']].map(([k,l])=>`<option value="${k}"${(it.uv||'')===k?' selected':''}>${l}</option>`).join('')}</select></div><label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px"><input id="pEsc" type="checkbox" ${it.sinEsc?'':'checked'} style="width:20px;height:20px">Con sus dos escoltas (detrás)</label>`:''}
   ${hasR&&!ru&&!sec?`<div class="f"><label for="pOrd">Orden en desfile (0 = no desfila)</label><input id="pOrd" type="number" min="0" step="1" value="${it.ord||0}"></div>`:''}
   <div class="acts"><button class="btn" id="pDup">Duplicar</button>${ru||sec?'':'<button class="btn" id="pPov">Ver desde aquí</button>'}<button class="btn" id="pFoc">Centrar</button><button class="btn dng" id="pDel">Eliminar</button></div>`;
   p.style.display='block';
@@ -751,6 +760,7 @@ function renderProps(){
   $('#pPov')?.addEventListener('click',()=>verDesde(it));
   $('#pUn')?.addEventListener('change',e=>{const L=e.target.value.split(/\n|,|;/).map(t=>t.trim()).filter(Boolean).slice(0,2400);
     up(i=>{if(L.length){i.units=L;const N=L.length;if(N<=(i.cols||1)&&(i.rows||1)===1){i.cols=N}else i.rows=Math.ceil(N/(i.cols||1));if(N===i.rows*i.cols)delete i.n;else i.n=N}else delete i.units});renderProps()});
+  $('#pUv')?.addEventListener('change',e=>up(i=>{if(e.target.value)i.uv=e.target.value;else delete i.uv}));
   $('#pEsc')?.addEventListener('change',e=>up(i=>{if(e.target.checked)delete i.sinEsc;else i.sinEsc=true}));
   $('#pTuc')?.addEventListener('change',e=>up(i=>i.tuc=e.target.value.trim()));
   $('#pCho')?.addEventListener('change',e=>up(i=>i.chofer=e.target.value.trim()));
@@ -834,9 +844,22 @@ $('#evento').addEventListener('change',commit);
 const modal=$('#modal'),mbox=$('#mbox');
 const openM=h=>{mbox.innerHTML=h;modal.classList.add('on')};const closeM=()=>modal.classList.remove('on');
 modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-x]'))closeM()});
-$('#bNuevo').onclick=()=>openM(`<h3>Nuevo croquis</h3><p>Se borran todos los elementos del plano actual. Podés deshacerlo con Ctrl+Z.</p><div class="acts"><button class="btn dng" id="mOk">Borrar todo</button><button class="btn" id="mDemo">Cargar ejemplo</button><button class="btn" data-x>Cancelar</button></div>`)||wire();
-function wire(){$('#mOk')&&($('#mOk').onclick=()=>{stopDes();items=[];phases=[{n:'Acto',items}];fase=0;renderFases();rebuildAll();select(null);commit();closeM()});$('#mDemo')&&($('#mDemo').onclick=()=>{demo();closeM()})}
-$('#bAbrir').onclick=()=>$('#fJson').click();
+$('#bNuevo').onclick=()=>openM(`<h3>Nuevo croquis</h3><p>El croquis actual queda guardado en <b>Mis croquis</b> (botón Abrir).</p>
+  <div class="f"><label for="nN">Nombre del nuevo croquis</label><input id="nN" placeholder="Ej.: Acto Plaza Independencia 14-12"></div>
+  <div class="f"><label for="nQ">Lugar</label><input id="nQ" value="Plaza Independencia, San Miguel de Tucumán"></div>
+  <div class="acts" style="margin-bottom:14px"><button class="btn on" id="nGo">Crear en ese lugar</button></div><p>Otras opciones:</p><div class="acts"><button class="btn dng" id="mOk">Borrar todo</button><button class="btn" id="mDemo">Cargar ejemplo</button><button class="btn" data-x>Cancelar</button></div>`)||wire();
+function wire(){$('#mOk')&&($('#mOk').onclick=()=>{stopDes();items=[];phases=[{n:'Acto',items}];fase=0;renderFases();rebuildAll();select(null);commit();closeM()});$('#mDemo')&&($('#mDemo').onclick=()=>{demo();closeM()});
+  $('#nGo')&&($('#nGo').onclick=async()=>{const b=$('#nGo'),nm=$('#nN').value.trim()||$('#nQ').value.split(',')[0];b.textContent='Buscando el lugar…';
+    let ll;try{ll=await geocode($('#nQ').value)}catch(e){b.textContent='Lugar no encontrado: probá con otra dirección';return}
+    commit();stopDes();items=[];phases=[{n:'Acto',items}];fase=0;views=[];$('#evento').value=nm;Object.assign(base,{mode:'sat',lat:ll[0],lon:ll[1],size:700});
+    renderFases();rebuildAll();select(null);closeM();controls.target.set(0,0,0);vista(false);await applyBase();hist.length=0;commit()})}
+$('#bAbrir').onclick=()=>{const L=libGet(),ks=Object.keys(L).sort((a,b)=>L[b].t-L[a].t),cur0=$('#evento').value.trim();
+  openM(`<h3>Mis croquis</h3><p>Guardados en este navegador. Tocá uno para abrirlo.</p>
+  <div>${ks.length?ks.map((k,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn${k===cur0?' on':''}" style="flex:1;justify-content:flex-start" data-lo="${i}">${esc(k)}</button><button class="btn dng" data-ld="${i}">Borrar</button></div>`).join(''):'<p>Todavía no hay croquis guardados.</p>'}</div>
+  <div class="acts" style="margin-top:10px"><button class="btn" id="lF">Abrir archivo .json…</button><button class="btn" data-x>Cerrar</button></div>`);
+  mbox.querySelectorAll('[data-lo]').forEach(b=>b.onclick=()=>{const k=ks[+b.dataset.lo];commit();load(L[k].js);hist.length=0;commit();closeM();if(items.length){const xs=items.map(i=>i.x),zs=items.map(i=>i.z);controls.target.set((Math.min(...xs)+Math.max(...xs))/2,0,(Math.min(...zs)+Math.max(...zs))/2)}else controls.target.set(0,0,0);vista(false)});
+  mbox.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{const k=ks[+b.dataset.ld];if(k===cur0){b.textContent='Está abierto';return}const M2=libGet();delete M2[k];try{localStorage.setItem(LIBK,JSON.stringify(M2))}catch(e){}$('#bAbrir').click()});
+  $('#lF').onclick=()=>{closeM();$('#fJson').click()}};
 $('#fJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{load(await f.text());commit()}catch(err){openM(`<h3>No se pudo abrir</h3><p>El archivo no es un croquis válido.</p><div class="acts"><button class="btn" data-x>Cerrar</button></div>`)}e.target.value=''};
 $('#bPlano').onclick=()=>{let k='';try{k=localStorage.getItem('croquis3d_key')||''}catch(e){}
   openM(`<h3>Plano base</h3>
@@ -1083,7 +1106,7 @@ renderFases();
 document.fonts.ready.then(async()=>{
   if(RO){$('#load').textContent='';return loadRO()}
   msg('');let saved=null;try{saved=localStorage.getItem('croquis3d')}catch(e){}
-  if(saved){try{const d=JSON.parse(saved);load(d);hist.push(saved);controls.target.set(0,0,0);if(base.mode==='foto')controls.target.set(...(([x,z])=>[x,0,z])(PX(640,350)));vista(false);return}catch(e){}}
+  if(saved){try{const d=JSON.parse(saved);load(d);hist.push(saved);libPut((d.evento||'Sin nombre').trim(),saved);controls.target.set(0,0,0);if(base.mode==='foto')controls.target.set(...(([x,z])=>[x,0,z])(PX(640,350)));vista(false);return}catch(e){}}
   base.mode='sat';msg('Buscando el Palacio de los Deportes…');
   try{[base.lat,base.lon]=await geocode('Palacio de los Deportes, San Miguel de Tucumán')}catch(e){}
   await applyBase();
