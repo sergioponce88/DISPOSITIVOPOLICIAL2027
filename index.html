@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 21:35</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 21:40</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -416,7 +416,7 @@ const musico=(k,it)=>[...person('banda','pie',OV(it)),...INS[k]()];
 /* ---------- Logística ---------- */
 function mastil(v){return[P(G.box,M('#9aa0a6'),[0,.15,0],[.6,.3,.6]),P(G.cyl,M('#c8ccd2',{m:.7,r:.3}),[0,4.15,0],[.1,8,.1]),P(G.sph,M('#c9a24a',{m:.8,r:.3}),[0,8.2,0],[.18,.18,.18]),P(G.flag,flagMat(v),[.05,7.2,0],[2.7,1.7,1])]}
 function abanderado(v,it){const u=v==='policia'?'policia':'cadete',ov=OV(it);return[...person(u,'pie',ov),P(G.cyl,M('#c9a24a',{m:.6}),[.3,1.55,-.12],[.04,2.6,.04]),P(G.flag,flagMat(v),[.32,2.4,-.12],[1.4,.9,1]),
-  ...(it?.sinEsc?[]:[...shift(person(u,'pie',ov),-.75,0,0),...shift(person(u,'pie',ov),1.05,0,0)])]}
+  ...(it?.sinEsc?[]:[...shift(person(u,'pie',ov),-.45,0,1.1),...shift(person(u,'pie',ov),.45,0,1.1)])]}
 function palco(){
   const o=[],nv=M('#14234a',{r:.9}),pl=M('#3a3f4a');
   o.push(P(G.box,pl,[0,.6,0],[12,1.2,6]),P(G.box,nv,[0,.6,-3.01],[12,1.2,.04]),P(G.box,M('#c9a24a'),[0,1.12,-3.03],[12,.1,.04]),
@@ -464,7 +464,7 @@ const UV={camuflado:'Camuflado (boina roja)',policia:'Uniforme azul',fluor:'Chal
 const T={
   persona:{n:'Efectivo policial',vars:UV,size:[.6,.4],sp:[1,1.2],k:'pol',uni:1,make:(v,it)=>person(v,'pie',OV(it))},
   civil:{n:'Persona',vars:{civil:'Público',civil2:'Público (variante)',autoridad:'Autoridad'},size:[.6,.4],sp:[.9,1],k:'civ',uni:1,make:(v,it)=>person(v,'pie',OV(it))},
-  abanderado:{n:'Abanderado con escoltas',vars:{argentina:'Bandera argentina',policia:'Bandera policial'},size:[2.6,.6],sp:[3.4,2],k:'pol',per:it=>it.sinEsc?1:3,uni:1,make:(v,it)=>abanderado(v,it)},
+  abanderado:{n:'Abanderado con escoltas',vars:{argentina:'Bandera argentina',policia:'Bandera policial'},size:[1.8,1.8],sp:[2.6,3.2],k:'pol',per:it=>it.sinEsc?1:3,uni:1,make:(v,it)=>abanderado(v,it)},
   binomio:{n:'Binomio K9',vars:{pastor:'Pastor alemán',malinois:'Belga malinois',labrador_negro:'Labrador negro',labrador_dorado:'Labrador dorado',rottweiler:'Rottweiler'},size:[1.4,.9],sp:[2,2],k:'k9',uni:'tactico',make:(v,it)=>[...shift(person('tactico','pie',OV(it)),-.4,0,0),...shift(dog(v),.4,0,0)]},
   perro:{n:'Can',vars:{pastor:'Pastor alemán',malinois:'Belga malinois',labrador_negro:'Labrador negro',labrador_dorado:'Labrador dorado',rottweiler:'Rottweiler'},size:[.4,1],sp:[1.2,1.5],k:'can',make:v=>dog(v)},
   camioneta:{n:'Camioneta',vars:{fluor:'Policial flúor',negro:'Negra G.E.A.M.',rojo:'Roja',camuflado:'Camuflada',blanco:'Blanca',gris:'Gris'},size:[2,5.4],sp:[3.4,7],k:'veh',make:(v,it)=>pickup(v,it)},
@@ -711,7 +711,7 @@ function renderProps(){
   ${(()=>{const key=it.t==='moto'&&it.v.startsWith('policial')?'motopol':it.t==='moto'&&it.v.startsWith('domt')?'domt':(it.t==='camioneta'||it.t==='camion')&&DEFN[it.v]?it.v:null;if(!key)return'';
     const dn=key==='motopol'?'0737':DEFN[key][0],dd=key==='motopol'?null:DEFN[key][1];
     return`<div class="row2"><div class="f"><label for="pNum">N° (ploteo)</label><input id="pNum" value="${esc(it.num||dn)}" maxlength="6"></div>${dd&&key!=='domt'?`<div class="f"><label for="pDep">Dependencia (ploteo)</label><input id="pDep" value="${esc((it.dep??dd).split('|').join(' / '))}"></div>`:''}</div>`})()}
-  ${it.t==='abanderado'?`<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px"><input id="pEsc" type="checkbox" ${it.sinEsc?'':'checked'} style="width:20px;height:20px">Con sus dos escoltas</label>`:''}
+  ${it.t==='abanderado'?`<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px"><input id="pEsc" type="checkbox" ${it.sinEsc?'':'checked'} style="width:20px;height:20px">Con sus dos escoltas (detrás)</label>`:''}
   ${hasR&&!ru&&!sec?`<div class="f"><label for="pOrd">Orden en desfile (0 = no desfila)</label><input id="pOrd" type="number" min="0" step="1" value="${it.ord||0}"></div>`:''}
   <div class="acts"><button class="btn" id="pDup">Duplicar</button>${ru||sec?'':'<button class="btn" id="pPov">Ver desde aquí</button>'}<button class="btn" id="pFoc">Centrar</button><button class="btn dng" id="pDel">Eliminar</button></div>`;
   p.style.display='block';
