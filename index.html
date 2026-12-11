@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 21:40</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 10-12 22:00</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -1036,7 +1036,9 @@ $('#bShare').onclick=()=>{
 async function loadRO(){
   msg('Cargando croquis…');
   try{const r=await fetch(`croquis/${encodeURIComponent(slug(RO))}.json`,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();msg('');load(d);
-    renderCount();updDes();controls.target.set(0,0,0);if(base.mode==='foto')controls.target.set(...(([x,z])=>[x,0,z])(PX(640,350)));vista(false);
+    renderCount();updDes();
+    if(items.length){const xs=items.map(i=>i.x),zs=items.map(i=>i.z),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,ext=Math.max(60,Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
+      controls.target.set(cx,0,cz);vista(false);camera.position.set(cx+ext*.35,ext*.55,cz+ext*.75)}else{controls.target.set(0,0,0);vista(false)}
     if(views[0]){const v=views[0];goTo(v.p,v.q)}}
   catch(e){msg('');openM(`<h3>Croquis no encontrado</h3><p>No existe el croquis «${esc(RO)}» o todavía se está publicando. Probá de nuevo en un par de minutos.</p><div class="acts"><button class="btn" data-x>Cerrar</button></div>`)}
 }
