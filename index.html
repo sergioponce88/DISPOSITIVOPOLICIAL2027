@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 20:20</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 20:45</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -436,6 +436,17 @@ function palco(v){
   return o;
 }
 const BAN={};
+/* Silla con público sentado (frente hacia -z) */
+const FAM_S=['#c0392b','#f1f1f1','#3b6ea5','#e8c35a','#4f8a5b','#7a4b8f','#f29e4c','#262626','#e57fa8','#8fb9d9'],FAM_P=['#2f3b52','#3b3b3b','#6b5a45','#1f2a44','#4a4f57'],FAM_H=['#2a1d15','#4a3020','#111','#8a6a3a','#9b9b9b'];
+function silla(neg){const c=M(neg?'#1d1f23':'#eceef0',{r:.5}),f=M(neg?'#111':'#9aa0a8',{m:.5,r:.4}),o=[P(G.box,c,[0,.44,-.02],[.46,.05,.44]),P(G.box,c,[0,.74,.19],[.46,.46,.04],[-.08,0,0])];
+  for(const x of[-.2,.2])for(const z of[-.2,.17])o.push(P(G.cyl,f,[x,.21,z],[.03,.42,.03]));return o}
+function sentado(k,it){const v=it.v;if(v.startsWith('vacias'))return silla(v==='vacias_negras');
+  const aut=v==='autoridades',o=silla(v.endsWith('negras')||aut);
+  const ov=aut?{s:k%3===2?'#3a3d45':'#2a2b30',p:'#2a2b30',tie:1}:{s:FAM_S[(k*7+3)%FAM_S.length],p:FAM_P[(k*3+1)%FAM_P.length]};
+  const pp=shift(person('civil','sentado',ov),0,-.47,.02),pm=M(ov.p);pp.splice(2,2,P(G.box,pm,[-.1,.23,-.4],[.15,.44,.15]),P(G.box,pm,[.1,.23,-.4],[.15,.44,.15]),P(G.box,M('#1a1a1a'),[-.1,.04,-.45],[.16,.08,.26]),P(G.box,M('#1a1a1a'),[.1,.04,-.45],[.16,.08,.26]));
+  const hc=FAM_H[(k*5+2)%FAM_H.length];pp.forEach(q=>{if(q.m===M('#2a1d15'))q.m=M(hc)});
+  if(!aut&&k%2)pp.push(P(G.box,M(hc),[0,1.2,.1],[.34,.36,.1]));
+  return[...o,...pp]}
 function bano(v,it){
   const col=it?.bc||{azul:'#1f5fbf',verde:'#2e7d4a',gris:'#7c838c'}[v||'azul']||'#1f5fbf',bm=M(col,{r:.5}),dm=M(col,{r:.4,m:.05}),wh=M('#f2f2f2',{r:.5});
   if(!BAN.sign){const[c,x]=cvs(128,48);x.fillStyle='#f2f2f2';x.fillRect(0,0,128,48);x.fillStyle='#14234a';x.textAlign='center';x.textBaseline='middle';x.font='700 32px "Barlow Condensed",sans-serif';x.fillText('BAÑO',64,26);BAN.sign=txM(c)}
@@ -483,6 +494,7 @@ const T={
   palco:{n:'Palco',vars:{techo:'Con techo',sin_techo:'Sin techo'},size:[13,6.6],sp:[14,8],make:v=>palco(v)},
   bandera:{n:'Mástil con bandera',vars:{argentina:'Argentina',policia:'Policial'},size:[3,1],sp:[3.5,3],make:mastil},
   caballo:{n:'Caballería (jinete)',vars:{alazan:'Caballo alazán',zaino:'Caballo zaino',tordillo:'Caballo tordillo',negro:'Caballo negro',blanco:'Caballo blanco'},size:[.8,2.6],sp:[1.6,3.4],k:'cab',uni:1,make:(v,it)=>caballo(v,it)},
+  sillas:{n:'Sillas con público',vars:{familia:'Familiares – sillas blancas',familia_negras:'Familiares – sillas negras',autoridades:'Invitados / autoridades',vacias:'Sillas vacías blancas',vacias_negras:'Sillas vacías negras'},size:[.55,.55],sp:[.62,1.05],k:'silla',nv:8,make:(v,it)=>sentado(0,it),varMake:(v,k,it)=>sentado(k,it)},
   bano:{n:'Baño químico',vars:{azul:'Azul',verde:'Verde',gris:'Gris'},size:[1.2,1.25],sp:[1.4,1.6],k:'bano',make:(v,it)=>bano(v,it)},
   valla:{n:'Valla',size:[2.5,.6],sp:[2.5,1.5],make:valla},
   cono:{n:'Cono',size:[.45,.45],sp:[2,2],make:cono},
@@ -492,7 +504,7 @@ const T={
   calzada:{n:'Calzada (asfalto)',size:[1,1],sp:[1,1]}
 };
 const CATS=[
-  ['PERSONAL',[['persona','policia',1,1,'Efectivo','#2b3f66'],['persona','policia',4,10,'Formación','#2b3f66'],['persona','tactico',4,8,'Infantería','#1f2226'],['persona','camuflado',4,8,'Camuflado','#3b4a2c'],['persona','cadete_gala_azul',5,10,'Cadetes','#18233f'],['abanderado','argentina',1,5,'Abanderados','#74acdf'],['binomio','pastor',1,1,'Binomio K9','#6b4a2a'],['binomio','pastor',2,5,'Formación de canes','#6b4a2a'],['caballo','alazan',1,1,'Jinete','#7a4a26'],['caballo','alazan',3,6,'Formación de caballería','#7a4a26'],['banda','mixta',6,8,'Banda de música','#7d1b22'],['banda','director',1,1,'Tambor mayor','#d9b44a'],['civil','autoridad',1,1,'Autoridad','#2a2b30'],['civil','civil',5,12,'Público','#5d7fa3']]],
+  ['PERSONAL',[['persona','policia',1,1,'Efectivo','#2b3f66'],['persona','policia',4,10,'Formación','#2b3f66'],['persona','tactico',4,8,'Infantería','#1f2226'],['persona','camuflado',4,8,'Camuflado','#3b4a2c'],['persona','cadete_gala_azul',5,10,'Cadetes','#18233f'],['abanderado','argentina',1,5,'Abanderados','#74acdf'],['binomio','pastor',1,1,'Binomio K9','#6b4a2a'],['binomio','pastor',2,5,'Formación de canes','#6b4a2a'],['caballo','alazan',1,1,'Jinete','#7a4a26'],['caballo','alazan',3,6,'Formación de caballería','#7a4a26'],['banda','mixta',6,8,'Banda de música','#7d1b22'],['banda','director',1,1,'Tambor mayor','#d9b44a'],['civil','autoridad',1,1,'Autoridad','#2a2b30'],['civil','civil',5,12,'Público','#5d7fa3'],['sillas','familia',5,10,'Sillas con familiares','#c0392b']]],
   ['VEHÍCULOS',[['camioneta','fluor',1,1,'Camioneta flúor','#c8f000'],['camioneta','negro',1,1,'Camioneta negra','#141619'],['camioneta','rojo',1,1,'Camioneta roja','#b3201c'],['trafic','policial',1,1,'Trafic','#eef1f4'],['trafic','ambulancia',1,1,'Ambulancia','#c81e1e'],['camion','infanteria',1,1,'Camión infantería','#17181b'],['camion','caballeria',1,1,'Camión caballería','#17181b'],['camion','jaula',1,1,'Camión jaula','#6d747d'],['moto','policial_conductor',1,1,'Moto','#eef1f4'],['moto','policial_conductor',2,5,'Formación de motos','#c8f000'],['moto','blanca_conductor',1,1,'Moto blanca','#f4f6f8'],['moto','domt_conductor',1,1,'Moto D.O.M.T.','#17181b'],['bici','policial',1,1,'Bicicleta','#1c3c8c']]],
   ['LOGÍSTICA',[['palco','techo',1,1,'Palco','#3a3f4a'],['palco','sin_techo',1,1,'Palco sin techo','#3a3f4a'],['bandera','argentina',1,1,'Mástil','#74acdf'],['bano','azul',1,4,'Baños químicos','#1f5fbf'],['valla',null,1,6,'Vallado','#9aa2ab'],['cono',null,1,5,'Conos','#ff6a13'],['carpa','policial',1,1,'Carpa','#14234a'],['perro','pastor',1,1,'Can suelto','#6b4a2a']]],
   ['CROQUIS',[['sector',null,1,1,'Sector rotulado','#1e2bd6'],['ruta',null,1,1,'Recorrido de desfile','#ffd24a'],['calzada',null,1,1,'Calzada (tapar autos)','#55585d']]]
@@ -640,7 +652,7 @@ function build(it){
     m.position.y=.08;m.receiveShadow=true;m.userData.own=1;g.add(m);h=.2;
   }else{
     const ups=unitPositions(it),tm=new THREE.Matrix4(),cc=it.cols||1;
-    const sets=t.rowMake?Array.from({length:it.rows||1},(_,r)=>[t.rowMake(it.v,r,it),ups.slice(r*cc,(r+1)*cc)]):[[t.make(it.v,it),ups]];
+    const sets=t.varMake&&!it.v.startsWith('vacias')?Array.from({length:t.nv},(_,k)=>[t.varMake(it.v,k,it),ups.filter((_,i)=>(i*5+Math.floor(i/(cc||1))*3)%t.nv===k)]).filter(x=>x[1].length):t.rowMake?Array.from({length:it.rows||1},(_,r)=>[t.rowMake(it.v,r,it),ups.slice(r*cc,(r+1)*cc)]):[[t.make(it.v,it),ups]];
     for(const[parts,us]of sets)for(const p of parts){const im=new THREE.InstancedMesh(p.g,p.m,us.length);for(let i=0;i<us.length;i++)im.setMatrixAt(i,tm.multiplyMatrices(us[i],p.mx));im.castShadow=true;im.receiveShadow=true;g.add(im)}
     if(it.units?.length){const v=new THREE.Vector3(),hh=it.t==='moto'?2.3:it.t==='camion'?3.8:2.6;g.userData.upos=[];
       ups.forEach((m,i)=>{const u=it.units[i];if(!u)return;v.setFromMatrixPosition(m);g.userData.upos.push([v.x,v.z,u]);
@@ -671,13 +683,13 @@ const rebuildAll=()=>{objs.forEach(g=>scene.remove(g));objs.clear();items.forEac
 
 /* ---------- Recuento ---------- */
 function counts(){
-  const c={pol:0,civ:0,veh:0,moto:0,bici:0,can:0,bano:0,cab:0};
+  const c={pol:0,civ:0,veh:0,moto:0,bici:0,can:0,bano:0,cab:0,silla:0};
   for(const it of items){const t=T[it.t],n=NU(it);if(!t.k)continue;
     if(t.k==='k9'){c.pol+=n;c.can+=n}else if(t.k==='cab'){c.pol+=n;c.cab+=n}else if(t.k==='moto'){c.moto+=n;if(it.v.endsWith('conductor'))c.pol+=n}
-    else if(t.k==='bici'){c.bici+=n;if(it.v!=='civil')c.pol+=n}else if(t.k==='civ'){c.civ+=n}else c[t.k]+=n*(t.per?t.per(it):1)}
+    else if(t.k==='bici'){c.bici+=n;if(it.v!=='civil')c.pol+=n}else if(t.k==='civ'){c.civ+=n}else if(t.k==='silla'){c.silla+=n;if(!it.v.startsWith('vacias'))c.civ+=n}else c[t.k]+=n*(t.per?t.per(it):1)}
   return c;
 }
-function renderCount(){const c=counts();$('#cuenta').innerHTML=[['Efectivos',c.pol],['Móviles',c.veh],['Motos',c.moto],['Bicicletas',c.bici],['Canes',c.can],['Caballos',c.cab],['Baños químicos',c.bano],['Público / autoridades',c.civ]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
+function renderCount(){const c=counts();$('#cuenta').innerHTML=[['Efectivos',c.pol],['Móviles',c.veh],['Motos',c.moto],['Bicicletas',c.bici],['Canes',c.can],['Caballos',c.cab],['Baños químicos',c.bano],['Sillas',c.silla],['Público / autoridades',c.civ]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
 
 /* ---------- Historial y guardado ---------- */
 const hist=[];
