@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 21:15</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 21:30</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -502,13 +502,13 @@ const T={
   sector:{n:'Sector rotulado',size:[1,1],sp:[1,1]},
   ruta:{n:'Recorrido de desfile',size:[1,1],sp:[1,1]},
   calzada:{n:'Calzada (asfalto)',size:[1,1],sp:[1,1]},
-  cesped:{n:'Césped / superficie',vars:{cortado:'Césped cortado (franjas)',natural:'Césped natural',seco:'Césped seco',tierra:'Tierra',hormigon:'Hormigón / playón'},size:[1,1],sp:[1,1]}
+  cesped:{n:'Césped / superficie',vars:{pixelado:'Césped pixelado (como el satélite)',pixelado_seco:'Césped pixelado seco',cortado:'Césped cortado (franjas)',natural:'Césped natural',seco:'Césped seco',tierra:'Tierra',hormigon:'Hormigón / playón'},size:[1,1],sp:[1,1]}
 };
 const CATS=[
   ['PERSONAL',[['persona','policia',1,1,'Efectivo','#2b3f66'],['persona','policia',4,10,'Formación','#2b3f66'],['persona','tactico',4,8,'Infantería','#1f2226'],['persona','camuflado',4,8,'Camuflado','#3b4a2c'],['persona','cadete_gala_azul',5,10,'Cadetes','#18233f'],['abanderado','argentina',1,5,'Abanderados','#74acdf'],['binomio','pastor',1,1,'Binomio K9','#6b4a2a'],['binomio','pastor',2,5,'Formación de canes','#6b4a2a'],['caballo','alazan',1,1,'Jinete','#7a4a26'],['caballo','alazan',3,6,'Formación de caballería','#7a4a26'],['banda','mixta',6,8,'Banda de música','#7d1b22'],['banda','director',1,1,'Tambor mayor','#d9b44a'],['civil','autoridad',1,1,'Autoridad','#2a2b30'],['civil','civil',5,12,'Público','#5d7fa3'],['sillas','familia',5,10,'Sillas con familiares','#c0392b']]],
   ['VEHÍCULOS',[['camioneta','fluor',1,1,'Camioneta flúor','#c8f000'],['camioneta','negro',1,1,'Camioneta negra','#141619'],['camioneta','rojo',1,1,'Camioneta roja','#b3201c'],['trafic','policial',1,1,'Trafic','#eef1f4'],['trafic','ambulancia',1,1,'Ambulancia','#c81e1e'],['camion','infanteria',1,1,'Camión infantería','#17181b'],['camion','caballeria',1,1,'Camión caballería','#17181b'],['camion','jaula',1,1,'Camión jaula','#6d747d'],['moto','policial_conductor',1,1,'Moto','#eef1f4'],['moto','policial_conductor',2,5,'Formación de motos','#c8f000'],['moto','blanca_conductor',1,1,'Moto blanca','#f4f6f8'],['moto','domt_conductor',1,1,'Moto D.O.M.T.','#17181b'],['bici','policial',1,1,'Bicicleta','#1c3c8c']]],
   ['LOGÍSTICA',[['palco','techo',1,1,'Palco','#3a3f4a'],['palco','sin_techo',1,1,'Palco sin techo','#3a3f4a'],['bandera','argentina',1,1,'Mástil','#74acdf'],['bano','azul',1,4,'Baños químicos','#1f5fbf'],['valla',null,1,6,'Vallado','#9aa2ab'],['cono',null,1,5,'Conos','#ff6a13'],['carpa','policial',1,1,'Carpa','#14234a'],['perro','pastor',1,1,'Can suelto','#6b4a2a']]],
-  ['CROQUIS',[['sector',null,1,1,'Sector rotulado','#1e2bd6'],['ruta',null,1,1,'Recorrido de desfile','#ffd24a'],['calzada',null,1,1,'Calzada (tapar autos)','#55585d'],['cesped','cortado',1,1,'Césped / superficie','#5b8a3c']]]
+  ['CROQUIS',[['sector',null,1,1,'Sector rotulado','#1e2bd6'],['ruta',null,1,1,'Recorrido de desfile','#ffd24a'],['calzada',null,1,1,'Calzada (tapar autos)','#55585d'],['cesped','pixelado',1,1,'Césped / superficie','#5b8a3c']]]
 ];
 
 /* ---------- Escena ---------- */
@@ -625,10 +625,11 @@ const tucTxt=t=>{t=String(t||'').trim().toUpperCase();return!t?'':/^TUC/.test(t)
 const unitTxt=u=>{const[a,...b]=String(u).split(/\s*[-–]\s*/);return[tucTxt(a),b.join(' - ')].filter(Boolean).join('\n').toUpperCase()};
 const lblText=it=>[it.label,tucTxt(it.tuc),it.chofer].filter(Boolean).join('\n').toUpperCase();
 const ARW=(()=>{const sh=new THREE.Shape();sh.moveTo(-.5,-.4);sh.lineTo(0,.6);sh.lineTo(.5,-.4);sh.lineTo(0,-.15);sh.closePath();const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);g.rotateY(Math.PI);g.scale(1,1,-1);return g})();
-const SUP={cortado:['#4f8a3a','#5f9c45','#3f7530'],natural:['#5a8a3c','#6f9a46','#47702f'],seco:['#8f9a56','#a3a466','#78803f'],tierra:['#9a7b56','#ad8e66','#7d6243'],hormigon:['#a7a9ab','#b7b9bb','#929496']};
+const SUP={pixelado:['#56813c','#6a9446','#42692f'],pixelado_seco:['#7f8a4c','#959a5c','#66703a'],cortado:['#4f8a3a','#5f9c45','#3f7530'],natural:['#5a8a3c','#6f9a46','#47702f'],seco:['#8f9a56','#a3a466','#78803f'],tierra:['#9a7b56','#ad8e66','#7d6243'],hormigon:['#a7a9ab','#b7b9bb','#929496']};
 function pastoCanvas(it,w,d){
   const W=1024,H=Math.max(32,Math.min(2048,Math.round(W*d/w))),c=document.createElement('canvas'),x=c.getContext('2d'),ppm=W/w,[b,l,k]=SUP[it.v]||SUP.cortado;c.width=W;c.height=H;
   x.fillStyle=b;x.fillRect(0,0,W,H);let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+  if(String(it.v).startsWith('pixelado')){const cs=Math.max(2,.3*ppm),P3=[b,l,k];for(let yy=0;yy<H;yy+=cs)for(let xx=0;xx<W;xx+=cs){const r=rnd();x.fillStyle=P3[r<.5?0:r<.78?1:2];x.globalAlpha=1;x.fillRect(xx,yy,cs+1,cs+1);x.fillStyle=rnd()<.5?'#000':'#fff';x.globalAlpha=rnd()*.12;x.fillRect(xx,yy,cs+1,cs+1)}x.globalAlpha=1;return c}
   if(it.v==='cortado'||!it.v){x.fillStyle='rgba(255,255,255,.07)';const f=4*ppm;for(let a=0;a<W;a+=2*f)x.fillRect(a,0,f,H)}
   if(it.v==='hormigon'){x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=Math.max(1,.03*ppm);for(let a=0;a<W;a+=3*ppm){x.beginPath();x.moveTo(a,0);x.lineTo(a,H);x.stroke()}for(let a=0;a<H;a+=3*ppm){x.beginPath();x.moveTo(0,a);x.lineTo(W,a);x.stroke()}}
   const n=W*H/(it.v==='hormigon'?90:14);for(let i=0;i<n;i++){x.fillStyle=rnd()<.5?l:k;x.globalAlpha=.35+rnd()*.4;const s=1+rnd()*2.5;x.fillRect(rnd()*W,rnd()*H,s,s*(it.v==='tierra'||it.v==='hormigon'?1:1.8))}
@@ -662,8 +663,9 @@ function build(it){
       for(let k=6;k<L-3;k+=14){const ar=new THREE.Mesh(ARW,am);ar.scale.setScalar(wid*.55);ar.position.set(px+dx*k/L,.16,pz+dz*k/L);ar.rotation.y=a;g.add(ar)}});
     const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);w=Math.max(...xs)-Math.min(...xs)+wid;d=Math.max(...zs)-Math.min(...zs)+wid;cx=(Math.max(...xs)+Math.min(...xs))/2;cz=(Math.max(...zs)+Math.min(...zs))/2;h=.5;
   }else if(it.t==='calzada'||it.t==='cesped'){
-    w=it.w||40;d=it.d||12;const tex=new THREE.CanvasTexture(calzCanvas(it,w,d));tex.anisotropy=8;tex.colorSpace=THREE.SRGBColorSpace;
-    const m=new THREE.Mesh(new THREE.BoxGeometry(w,.04,d),[0,1,2,3,4,5].map(i=>new THREE.MeshStandardMaterial({color:i===2?'#fff':(it.t==='cesped'?(SUP[it.v]||SUP.cortado)[0]:it.col||'#55585d'),map:i===2?tex:null,roughness:.95})));
+    w=it.w||40;d=it.d||12;const tex=new THREE.CanvasTexture(calzCanvas(it,w,d));tex.anisotropy=8;tex.colorSpace=THREE.SRGBColorSpace;const ce=it.t==='cesped';
+    if(ce&&String(it.v).startsWith('pixelado')){tex.magFilter=THREE.NearestFilter;tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter}
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,.04,d),[0,1,2,3,4,5].map(i=>new THREE.MeshStandardMaterial(ce?(i===2?{map:tex,alphaMap:it.duro?null:FEATHER,transparent:!it.duro,roughness:1}:{visible:false}):{color:i===2?'#fff':it.col||'#55585d',map:i===2?tex:null,roughness:.95})));
     m.position.y=.03;m.receiveShadow=true;m.userData.own=1;g.add(m);h=.1;
   }else if(it.t==='sector'){
     w=it.w||20;d=it.d||8;const tex=new THREE.CanvasTexture(sectorCanvas(it,w,d));tex.anisotropy=8;tex.colorSpace=THREE.SRGBColorSpace;
@@ -754,6 +756,7 @@ function renderProps(){
   <p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Izquierda: metros al este · Derecha: metros al norte</p></div>
   ${cz?`<div class="row2"><div class="f"><label for="pW">Largo (m)</label><input id="pW" type="number" min="1" step="1" value="${it.w||40}"></div><div class="f"><label for="pD">Ancho (m)</label><input id="pD" type="number" min="1" step=".5" value="${it.d||12}"></div></div>
   ${it.t==='cesped'?'':`<div class="row2"><div class="f"><label for="pLn">Carriles</label><input id="pLn" type="number" min="1" max="8" value="${it.lanes??3}"></div><div class="f"><label for="pC">Color</label><input id="pC" type="color" value="${it.col||'#55585d'}"></div></div>`}
+  ${it.t==='cesped'?`<label style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><input id="pDuro" type="checkbox"${it.duro?'':' checked'}> Bordes difuminados (se funde con la imagen)</label>`:''}
   <p style="margin:-2px 0 8px;font-size:13px;color:var(--mut)">${it.t==='cesped'?'Cubrí sombras o zonas viejas de la imagen. Elegí el tipo arriba; se gira y se mueve como cualquier elemento.':'Ponela sobre la calle para tapar los autos de la imagen. Se gira y se mueve como cualquier elemento.'}</p>`:ru?`<div class="row2"><div class="f"><label for="pW">Ancho de calle (m)</label><input id="pW" type="number" min="1" step="1" value="${it.w||6}"></div><div class="f"><label for="pVel">Velocidad (m/s)</label><input id="pVel" type="number" min=".2" step=".1" value="${it.vel||1.5}"></div></div>
   <div class="row2"><div class="f"><label for="pGap">Separación entre grupos (m)</label><input id="pGap" type="number" min="0" step="1" value="${it.gap??8}"></div><div class="f"><label>Largo</label><b style="font:700 22px 'Barlow Condensed';color:var(--gold)">${Math.round(rutaLen(it))} m · ${it.pts.length} puntos</b></div></div>
   <p style="margin:0 0 8px;font-size:13px;color:var(--mut)">Desfilan los elementos con «Orden en desfile» mayor que 0, en ese orden.</p>
@@ -790,6 +793,7 @@ function renderProps(){
   const num=(id,k,min=0)=>$(id)?.addEventListener('change',e=>up(i=>i[k]=Math.max(min,+e.target.value||min)));
   $('#pL').addEventListener('change',e=>up(i=>i.label=e.target.value.trim()));
   $('#pV')?.addEventListener('change',e=>up(i=>i.v=e.target.value));
+  $('#pDuro')?.addEventListener('change',e=>up(i=>{if(e.target.checked)delete i.duro;else i.duro=1}));
   const mv=(x,z)=>{it.x=x;it.z=z;objs.get(it.id).position.set(x,(it.e||0)+gy(x,z),z);commit();renderProps()};
   $('#pLL')?.addEventListener('change',e=>{const ll=parseLL(e.target.value);if(!ll){e.target.style.borderColor='var(--red)';return}mv(...fromLL(...ll))});
   $('#pX').addEventListener('change',e=>mv(+e.target.value||0,it.z));
