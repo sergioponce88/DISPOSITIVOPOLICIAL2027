@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 20:45</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 21:00</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -507,7 +507,7 @@ const CATS=[
   ['PERSONAL',[['persona','policia',1,1,'Efectivo','#2b3f66'],['persona','policia',4,10,'Formación','#2b3f66'],['persona','tactico',4,8,'Infantería','#1f2226'],['persona','camuflado',4,8,'Camuflado','#3b4a2c'],['persona','cadete_gala_azul',5,10,'Cadetes','#18233f'],['abanderado','argentina',1,5,'Abanderados','#74acdf'],['binomio','pastor',1,1,'Binomio K9','#6b4a2a'],['binomio','pastor',2,5,'Formación de canes','#6b4a2a'],['caballo','alazan',1,1,'Jinete','#7a4a26'],['caballo','alazan',3,6,'Formación de caballería','#7a4a26'],['banda','mixta',6,8,'Banda de música','#7d1b22'],['banda','director',1,1,'Tambor mayor','#d9b44a'],['civil','autoridad',1,1,'Autoridad','#2a2b30'],['civil','civil',5,12,'Público','#5d7fa3'],['sillas','familia',5,10,'Sillas con familiares','#c0392b']]],
   ['VEHÍCULOS',[['camioneta','fluor',1,1,'Camioneta flúor','#c8f000'],['camioneta','negro',1,1,'Camioneta negra','#141619'],['camioneta','rojo',1,1,'Camioneta roja','#b3201c'],['trafic','policial',1,1,'Trafic','#eef1f4'],['trafic','ambulancia',1,1,'Ambulancia','#c81e1e'],['camion','infanteria',1,1,'Camión infantería','#17181b'],['camion','caballeria',1,1,'Camión caballería','#17181b'],['camion','jaula',1,1,'Camión jaula','#6d747d'],['moto','policial_conductor',1,1,'Moto','#eef1f4'],['moto','policial_conductor',2,5,'Formación de motos','#c8f000'],['moto','blanca_conductor',1,1,'Moto blanca','#f4f6f8'],['moto','domt_conductor',1,1,'Moto D.O.M.T.','#17181b'],['bici','policial',1,1,'Bicicleta','#1c3c8c']]],
   ['LOGÍSTICA',[['palco','techo',1,1,'Palco','#3a3f4a'],['palco','sin_techo',1,1,'Palco sin techo','#3a3f4a'],['bandera','argentina',1,1,'Mástil','#74acdf'],['bano','azul',1,4,'Baños químicos','#1f5fbf'],['valla',null,1,6,'Vallado','#9aa2ab'],['cono',null,1,5,'Conos','#ff6a13'],['carpa','policial',1,1,'Carpa','#14234a'],['perro','pastor',1,1,'Can suelto','#6b4a2a']]],
-  ['CROQUIS',[['sector',null,1,1,'Sector rotulado','#1e2bd6'],['ruta',null,1,1,'Recorrido de desfile','#ffd24a'],['calzada',null,1,1,'Calzada (tapar autos)','#55585d']]]
+  ['CROQUIS',[['sector',null,1,1,'Sector rotulado','#1e2bd6'],['ruta',null,1,1,'Recorrido de desfile','#ffd24a'],['calzada',null,1,1,'Calzada (tapar autos)','#55585d'],['calzada','cesped',1,1,'Césped (tapar sombras)','#5b8a3c']]]
 ];
 
 /* ---------- Escena ---------- */
@@ -575,13 +575,22 @@ function placeOverlays(){
       const m=new THREE.Mesh(new THREE.PlaneGeometry(t.image.width*o.mpp,t.image.height*o.mpp),new THREE.MeshStandardMaterial({map:t,alphaMap:FEATHER,transparent:true,depthWrite:false,roughness:1}));
       m.rotation.set(-Math.PI/2,0,-o.head*D2R);m.position.set(x,.025,z);m.renderOrder=-5;m.receiveShadow=true;ovGroup.add(m)})}
 }
+/* Imagen propia calcada sobre el satélite (captura, dron, plano) */
+const uOv=new THREE.Group();scene.add(uOv);let uOvKey='',ovPick=false;
+function placeUserOv(){const o=base.ov;if(!o){uOv.clear();uOvKey='';return}
+  const apply=m=>{m.scale.set(o.w,o.w*o.ar,1);m.rotation.set(-Math.PI/2,0,-(o.head||0)*D2R);m.position.set(o.x,.03,o.z);m.material.opacity=o.op??1};
+  if(uOvKey===o.src.length+':'+o.src.slice(-40)&&uOv.children[0]){apply(uOv.children[0]);return}
+  uOv.clear();uOvKey=o.src.length+':'+o.src.slice(-40);
+  new THREE.TextureLoader().load(o.src,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();uOv.clear();
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:1}));m.renderOrder=-4;m.receiveShadow=true;
+    m.userData.own=1;uOv.add(m);if(base.ov)apply(m)})}
 async function applyBase(){
   dropTiles();ovGroup.clear();ground.visible=outer.visible=base.mode!=='google';
   try{
     if(base.mode==='sat'){await loadSat(base.lat,base.lon,base.size);placeOverlays();attr('Imágenes © Esri, Maxar, Earthstar Geographics · Google')}
     else if(base.mode==='google'){let k='';try{k=localStorage.getItem('croquis3d_key')||''}catch(e){}await loadGoogle(base.lat,base.lon,k);attr('Datos del mapa © Google')}
     else{plano.mpp=.3;setPlano(plano.src,1600,582);attr('')}
-    msg('');
+    msg('');placeUserOv();
   }catch(err){
     msg('');dropTiles();const m=base.mode;base.mode='foto';ground.visible=outer.visible=true;plano.mpp=.3;setPlano(plano.src,1600,582);attr('');
     openM(`<h3>No se pudo cargar el mapa</h3><p>${m==='google'?'Google 3D':'Satélite'}: ${esc(err.message||err)}.</p><p>Se muestra la foto de ejemplo. El mapa real funciona desde GitHub Pages; dentro de la vista previa de Claude no se pueden descargar mapas externos.</p><div class="acts"><button class="btn" data-x>Entendido</button></div>`);
@@ -704,7 +713,7 @@ function load(json){
   phases=(d.phases||[{n:'Acto',items:d.items||[]}]).map(p=>({n:p.n||'Fase',items:(p.items||[]).filter(i=>T[i.t])}));fase=Math.min(d.fase||0,phases.length-1);items=phases[fase].items;views=d.views||[];
   uid=Math.max(0,...phases.flatMap(p=>p.items.map(i=>i.id)))+1;renderFases();
   if(d.evento)$('#evento').value=d.evento;sel=null;placing=null;rebuildAll();renderProps();renderCount();markCat();
-  const nb=d.base||{mode:'foto'};if(JSON.stringify(nb)!==JSON.stringify(base)){Object.assign(base,nb);applyBase()}
+  const nb=d.base||{mode:'foto'};if(JSON.stringify(nb)!==JSON.stringify(base)){const solo=JSON.stringify({...nb,ov:0})===JSON.stringify({...base,ov:0});if(!nb.ov)delete base.ov;Object.assign(base,nb);if(solo)placeUserOv();else applyBase()}if(!RO&&!base.ov)ovPanel(false)
 }
 function undo(){if(hist.length<2)return;hist.pop();load(hist.at(-1));try{localStorage.setItem('croquis3d',hist.at(-1))}catch(e){}}
 
@@ -850,6 +859,7 @@ cv.addEventListener('pointerup',e=>{
   const wasDrag=drag;drag=null;controls.enabled=true;
   if(wasDrag){if(wasDrag.moved){commit();renderProps()}down=null;return}
   if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6){down=null;return}down=null;
+  if(ovPick&&base.ov){const p=groundAt(e);ovPick=false;$('#ovAqui')?.classList.remove('on');if(p){base.ov.x=+p.x.toFixed(2);base.ov.z=+p.z.toFixed(2);placeUserOv();commit()}return}
   if(placing&&isRuta()){const p=groundAt(e);if(!p)return;
     if(!drawRoute){drawRoute=add({t:'ruta',x:p.x,z:p.z,r:0,pts:[[0,0]],label:'Recorrido',w:6,vel:1.5,gap:8});select(null)}
     else{const g=objs.get(drawRoute.id);g.updateMatrixWorld();const l=g.worldToLocal(new THREE.Vector3(p.x,g.position.y,p.z));drawRoute.pts.push([+l.x.toFixed(2),+l.z.toFixed(2)]);build(drawRoute);selVis(objs.get(drawRoute.id),true)}
@@ -857,6 +867,7 @@ cv.addEventListener('pointerup',e=>{
   if(placing){const p=groundAt(e);if(!p)return;const [ci,ii]=placing.split('.').map(Number),c=CATS[ci][1][ii];
     const o={t:c[0],v:c[1],rows:c[2],cols:c[3],x:p.x,z:p.z,r:placeRot,label:c[2]*c[3]>1?c[4]:''};
     if(c[0]==='sector')Object.assign(o,{label:'Sector',w:22,d:8,col:'#1e2bd6'});
+    if(c[1]==='cesped')Object.assign(o,{v:null,col:'#5b8a3c',edge:false,lanes:1,w:20,d:20});
     add(o);commit();return}
   const L=pickLabel(e);if(L!==null){select(L);openCartel();return}
   select(pickItem(e));
@@ -897,7 +908,7 @@ function wire(){$('#mOk')&&($('#mOk').onclick=()=>{stopDes();items=[];phases=[{n
   $('#nP')&&($('#nP').onchange=e=>{$('#nQw').style.display=e.target.value==='x'?'':'none'});
   $('#nGo')&&($('#nGo').onclick=async()=>{const b=$('#nGo'),pv=$('#nP').value,pl=PLACES[+pv],nm=$('#nN').value.trim()||(pl?pl[0]:$('#nQ').value.split(',')[0]);b.textContent='Buscando el lugar…';
     let ll=pl?[pl[1],pl[2]]:parseLL($('#nQ').value);if(!ll){try{ll=await geocode($('#nQ').value)}catch(e){b.textContent='Lugar no encontrado: probá con otra dirección';return}}
-    commit();stopDes();items=[];phases=[{n:'Acto',items}];fase=0;views=[];$('#evento').value=nm;Object.assign(base,{mode:'sat',lat:ll[0],lon:ll[1],size:700});
+    commit();stopDes();items=[];phases=[{n:'Acto',items}];fase=0;views=[];$('#evento').value=nm;delete base.ov;ovPanel(false);Object.assign(base,{mode:'sat',lat:ll[0],lon:ll[1],size:700});
     renderFases();rebuildAll();select(null);closeM();controls.target.set(0,0,0);vista(false);await applyBase();hist.length=0;commit()})}
 $('#bAbrir').onclick=()=>{const L=libGet(),ks=Object.keys(L).sort((a,b)=>L[b].t-L[a].t),cur0=$('#evento').value.trim();
   openM(`<h3>Mis croquis</h3><p>Guardados en este navegador. Tocá uno para abrirlo.</p>
@@ -918,6 +929,8 @@ $('#bPlano').onclick=()=>{let k='';try{k=localStorage.getItem('croquis3d_key')||
   <div class="acts"><button class="btn on" id="mApl">Aplicar</button><button class="btn" data-x>Cerrar</button></div>
   <h3 style="margin-top:18px">Mover todo el dispositivo</h3><p>Para encajar los elementos sobre el plano.</p>
   <div class="acts"><button class="btn" data-mv="-5,0,0">← 5 m</button><button class="btn" data-mv="0,-5,0">↑ 5 m</button><button class="btn" data-mv="0,5,0">↓ 5 m</button><button class="btn" data-mv="5,0,0">→ 5 m</button><button class="btn" data-mv="0,0,-5">Girar −5°</button><button class="btn" data-mv="0,0,5">Girar +5°</button></div>
+  <h3 style="margin-top:18px">Calcar imagen más nueva sobre el satélite</h3><p>Captura de Apple Mapas o Google, foto de dron o plano. Se superpone al mapa y la acomodás con el panel de ajuste; se guarda con el croquis.</p>
+  <div class="acts"><button class="btn on" id="mCalc">${base.ov?'Cambiar imagen…':'Elegir imagen…'}</button>${base.ov?'<button class="btn" id="mCalcA">Ajustar</button><button class="btn" id="mCalcQ">Quitar</button>':''}</div>
   <h3 style="margin-top:18px">Imagen propia</h3><p>Una captura cenital del lugar. Metros por píxel: medí una calle conocida y dividí sus metros por su largo en píxeles.</p>
   <div class="row2"><div class="f"><label for="mMpp">Metros por píxel</label><input id="mMpp" type="number" step=".01" min=".01" value="${plano.mpp}"></div><div class="f"><label>&nbsp;</label><button class="btn" id="mImg">Elegir imagen…</button></div></div>`);
   $('#mMode').value=base.mode;
@@ -927,9 +940,35 @@ $('#bPlano').onclick=()=>{let k='';try{k=localStorage.getItem('croquis3d_key')||
     controls.target.set(0,0,0);vista(false);await applyBase();commit()};
   mbox.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const[dx,dz,da]=b.dataset.mv.split(',').map(Number),c=Math.cos(da*D2R),sn=Math.sin(da*D2R);
     items.forEach(it=>{const x=it.x*c-it.z*sn,z=it.x*sn+it.z*c;it.x=x+dx;it.z=z+dz;it.r=((it.r+da+540)%360)-180});rebuildAll();select(sel);commit()});
+  $('#mCalc').onclick=()=>{closeM();$('#fOv').click()};
+  if(base.ov){$('#mCalcA').onclick=()=>{closeM();ovPanel(true)};$('#mCalcQ').onclick=()=>{delete base.ov;placeUserOv();ovPanel(false);closeM();commit()}}
   $('#mImg').onclick=()=>{plano.mpp=+$('#mMpp').value||plano.mpp;base.mode='foto';$('#fImg').click()};
 };
 $('#fImg').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{setPlano(u,im.naturalWidth,im.naturalHeight);closeM()};im.src=u;e.target.value=''};
+const fOv=document.createElement('input');fOv.type='file';fOv.accept='image/*';fOv.id='fOv';fOv.hidden=true;document.body.appendChild(fOv);
+fOv.onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const t=controls.target,old=base.ov;
+    base.ov={src:c.toDataURL('image/jpeg',.85),ar:c.height/c.width,x:old?old.x:+t.x.toFixed(2),z:old?old.z:+t.z.toFixed(2),w:old?old.w:150,head:old?old.head:0,op:.6};
+    if(base.mode==='google'){base.mode='sat';applyBase()}else placeUserOv();ovPanel(true);commit()};
+  im.src=u;e.target.value=''};
+const ovP=document.createElement('div');ovP.id='ovP';ovP.className='ed';
+ovP.style.cssText='position:fixed;left:12px;bottom:12px;z-index:40;width:290px;background:#0b1426f2;border:1px solid #2b3c5e;border-radius:10px;padding:12px;color:#e8eefc;font:14px Barlow,sans-serif;display:none;box-shadow:0 6px 24px #0008';
+document.body.appendChild(ovP);
+function ovPanel(on){if(!on||!base.ov){ovP.style.display='none';ovPick=false;if(base.ov&&base.ov.op<1){base.ov.op=1;placeUserOv();commit()}return}
+  const o=base.ov,rg=(id,l,mn,mx,st,v,u)=>`<label style="display:block;margin:6px 0 2px">${l}: <b id="${id}V">${v}${u}</b></label><input id="${id}" type="range" min="${mn}" max="${mx}" step="${st}" value="${v}" style="width:100%">`;
+  ovP.innerHTML=`<b style="font-size:15px">Ajustar imagen sobre el mapa</b><p style="margin:4px 0 6px;opacity:.8;font-size:12.5px">Hacé coincidir calles y techos con el satélite. Con transparencia se ven los dos.</p>
+  ${rg('ovO','Transparencia',.1,1,.05,o.op,'')}${rg('ovW','Ancho de la imagen',20,800,1,Math.round(o.w),' m')}${rg('ovR','Giro',-45,45,.5,o.head||0,'°')}
+  <div style="display:flex;gap:4px;align-items:center;margin-top:8px;flex-wrap:wrap"><span>Mover</span><select id="ovSt" style="background:#0b1426;color:#fff;border:1px solid #2b3c5e;border-radius:5px"><option value=".5">0,5 m</option><option value="2" selected>2 m</option><option value="10">10 m</option></select>
+  <button class="btn" data-ov="-1,0">←</button><button class="btn" data-ov="0,-1">↑</button><button class="btn" data-ov="0,1">↓</button><button class="btn" data-ov="1,0">→</button></div>
+  <div class="acts" style="margin-top:8px"><button class="btn" id="ovAqui">Centrar con clic</button><button class="btn" id="ovA">− 1 %</button><button class="btn" id="ovB">+ 1 %</button><button class="btn on" id="ovOk">Listo</button></div>`;
+  ovP.style.display='block';let tm=0;const save=()=>{clearTimeout(tm);tm=setTimeout(commit,600)};
+  const upd=()=>{o.op=+$('#ovO').value;o.w=+$('#ovW').value;o.head=+$('#ovR').value;$('#ovOV').textContent=o.op;$('#ovWV').textContent=Math.round(o.w)+' m';$('#ovRV').textContent=o.head+'°';placeUserOv();save()};
+  ['ovO','ovW','ovR'].forEach(i=>$('#'+i).oninput=upd);
+  $('#ovA').onclick=()=>{o.w*=.99;$('#ovW').value=o.w;upd()};$('#ovB').onclick=()=>{o.w*=1.01;$('#ovW').value=o.w;upd()};
+  ovP.querySelectorAll('[data-ov]').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.ov.split(',').map(Number),st=+$('#ovSt').value;o.x=+(o.x+a*st).toFixed(2);o.z=+(o.z+c*st).toFixed(2);placeUserOv();save()});
+  $('#ovAqui').onclick=()=>{ovPick=!ovPick;$('#ovAqui').classList.toggle('on',ovPick)};
+  $('#ovOk').onclick=()=>ovPanel(false)}
 $('#bExp').onclick=()=>{
   objs.forEach(g=>selVis(g,false));renderer.render(scene,camera);
   const src=renderer.domElement,W=src.width,H=src.height,band=Math.round(W*.09),c=document.createElement('canvas');c.width=W;c.height=H+band;const x=c.getContext('2d');
@@ -1036,10 +1075,10 @@ function croquis2D(fondo){
   const cam=new THREE.OrthographicCamera(-hw,hw,hh,-hh,1,6000);cam.position.set(cx,3000,cz);cam.up.set(0,0,-1);cam.lookAt(cx,0,cz);cam.updateMatrixWorld();
   const keep={bg:scene.background,fog:scene.fog,gv:ground.visible,ov:outer.visible,tv:tilesWrap.visible,pr:renderer.getPixelRatio()};
   objs.forEach(g=>{selVis(g,false);const s=g.getObjectByName('lbl');if(s)s.visible=false});
-  if(fondo==='blanco'){scene.background=new THREE.Color('#ffffff');ground.visible=outer.visible=tilesWrap.visible=ovGroup.visible=false}scene.fog=null;
+  if(fondo==='blanco'){scene.background=new THREE.Color('#ffffff');ground.visible=outer.visible=tilesWrap.visible=ovGroup.visible=uOv.visible=false}scene.fog=null;
   renderer.setPixelRatio(1);renderer.setSize(W,MH,false);renderer.render(scene,cam);
   x.fillStyle='#fff';x.fillRect(0,0,W,c.height);x.drawImage(renderer.domElement,0,HD);
-  Object.assign(scene,{background:keep.bg,fog:keep.fog});ground.visible=keep.gv;outer.visible=keep.ov;tilesWrap.visible=keep.tv;ovGroup.visible=true;renderer.setPixelRatio(keep.pr);resize();
+  Object.assign(scene,{background:keep.bg,fog:keep.fog});ground.visible=keep.gv;outer.visible=keep.ov;tilesWrap.visible=keep.tv;ovGroup.visible=uOv.visible=true;renderer.setPixelRatio(keep.pr);resize();
   objs.forEach((g,id)=>{selVis(g,id===sel);const s=g.getObjectByName('lbl');if(s)s.visible=showLbl});
   if(fondo==='blanco'){x.strokeStyle='#c9ced6';x.lineWidth=2;x.strokeRect(1,HD+1,W-2,MH-2)}
   // rótulos
