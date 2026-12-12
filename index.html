@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 01:10</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 20:20</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -682,7 +682,7 @@ function renderCount(){const c=counts();$('#cuenta').innerHTML=[['Efectivos',c.p
 /* ---------- Historial y guardado ---------- */
 const hist=[];
 const snap=()=>{phases[fase].items=items;return JSON.stringify({v:3,evento:$('#evento').value,base:{...base},phases,fase,views})};
-const PLACES=[['Plaza Independencia – calle 25 de Mayo (entre San Martín y 24 de Septiembre)',-26.83046,-65.20462],['Palacio de los Deportes – Parque 9 de Julio',-26.831571,-65.1814936]];
+const PLACES=[['Plaza Independencia – calle 25 de Mayo (entre San Martín y 24 de Septiembre)',-26.83046,-65.20462],['Palacio de los Deportes – Parque 9 de Julio',-26.831571,-65.1814936],['Instituto de Enseñanza Superior de Policía (I.E.S.P.)',-26.816221,-65.2025173]];
 const LIBK='croquis3d_lib';
 function libGet(){try{return JSON.parse(localStorage.getItem(LIBK)||'{}')}catch(e){return{}}}
 function libPut(name,js){try{const L=libGet();L[name]={js,t:Date.now()};localStorage.setItem(LIBK,JSON.stringify(L))}catch(e){}}
