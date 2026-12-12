@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 21:45</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 22:00</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -426,14 +426,16 @@ function abanderado(v,it){const u=it?.uv||(v==='policia'?'policia':'cadete'),ov=
 function palco(v,it={}){
   const st=v==='sin_techo',o=[],nv=M('#14234a',{r:.9}),pl=M('#3a3f4a'),W=it.pw||12,D=it.pd||6,H=it.ph||1.2,hw=W/2,hd=D/2,esp=!it.sinEsp;
   o.push(P(G.box,pl,[0,H/2,0],[W,H,D]),P(G.box,nv,[0,H/2,-hd-.01],[W,H,.04]),P(G.box,M('#c9a24a'),[0,H-.08,-hd-.03],[W,.1,.04]),
-    P(G.box,M('#5a3b22'),[0,H+.55,-hd+.7],[.7,1.1,.5]));
+    ...(it.sinAtril?[]:[P(G.box,M('#5a3b22'),[0,H+.55,-hd+.7],[.7,1.1,.5])]));
   if(esp)o.push(P(G.box,nv,[0,H+1.8,hd-.08],[W,3.6,.16]),P(G.box,M('#c9a24a'),[0,H+.4,hd-.18],[W,.14,.04]));
   else o.push(P(G.box,M('#c9a24a'),[0,H+.5,hd-.05],[W,.06,.06]));
   if(!st)o.push(P(G.box,M('#f0f0f0',{r:.6}),[0,H+3.7,0],[W+.6,.2,D+.6]));
   if(!st)for(const x of[-hw,hw])for(const z of[-hd,hd])o.push(P(G.cyl,M('#c8ccd2',{m:.6}),[x,(H+3.6)/2,z],[.14,H+3.6,.14]));
   const ns=Math.max(1,Math.ceil(H/.3));for(let i=0;i<ns;i++)o.push(P(G.box,pl,[hw+1.36-i*.32,(i+1)*H/ns/2,-hd+1.8],[.32,(i+1)*H/ns,1.6]));
-  for(let x=-hw+1.5;x<=hw-1.4;x+=1.1)o.push(P(G.box,M('#222'),[x,H+.25,Math.min(hd-1.1,.9)],[.5,.5,.5]),P(G.box,M('#222'),[x,H+.7,Math.min(hd-1.1,.9)+.23],[.5,.6,.06]));
-  for(const x of[-hw+.4,hw-.4])o.push(P(G.cyl,M('#c9a24a',{m:.6}),[x,H+1.2,-hd+.4],[.05,2.4,.05]),P(G.flag,flagMat('argentina'),[x+.03,H+1.9,-hd+.4],[1.3,.8,1]));
+  const cap=Math.max(1,Math.floor((W-1.6)/.75)+1),nS=it.sillas??Math.floor((W-2.9)/1.1)+1,ocu=!!it.ocup;
+  for(let k=0;k<nS;k++){const r=Math.floor(k/cap),enR=Math.min(cap,nS-r*cap),c=k%cap,sx=Math.min(1.1,(W-1.6)/Math.max(1,enR-1)),z=Math.min(hd-1.1,.9)-r*1.2;
+    if(z<-hd+1.4)break;o.push(...shift(ocu?sentado(k,{v:'autoridades'}):silla(true),(c-(enR-1)/2)*sx,H,z))}
+  if(!it.sinBand)for(const x of[-hw+.4,hw-.4])o.push(P(G.cyl,M('#c9a24a',{m:.6}),[x,H+1.2,-hd+.4],[.05,2.4,.05]),P(G.flag,flagMat('argentina'),[x+.03,H+1.9,-hd+.4],[1.3,.8,1]));
   return o;
 }
 const BAN={};
@@ -787,7 +789,9 @@ function renderProps(){
     const dn=key==='motopol'?'0737':DEFN[key][0],dd=key==='motopol'?null:DEFN[key][1];
     return`<div class="row2"><div class="f"><label for="pNum">N° (ploteo)</label><input id="pNum" value="${esc(it.num||dn)}" maxlength="6"></div>${dd&&key!=='domt'?`<div class="f"><label for="pDep">Dependencia (ploteo)</label><input id="pDep" value="${esc((it.dep??dd).split('|').join(' / '))}"></div>`:''}</div>`})()}
   ${it.t==='palco'?`<div class="row2"><div class="f"><label for="pPw">Ancho (m)</label><input id="pPw" type="number" min="2" max="60" step=".5" value="${it.pw||12}"></div><div class="f"><label for="pPd">Fondo (m)</label><input id="pPd" type="number" min="2" max="30" step=".5" value="${it.pd||6}"></div></div>
-  <div class="row2"><div class="f"><label for="pPh">Altura de la tarima (m)</label><input id="pPh" type="number" min=".2" max="4" step=".1" value="${it.ph||1.2}"></div><div class="f"><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center"><input id="pEsp" type="checkbox"${it.sinEsp?'':' checked'}> Con espaldar (fondo)</label></div></div>`:''}
+  <div class="row2"><div class="f"><label for="pPh">Altura de la tarima (m)</label><input id="pPh" type="number" min=".2" max="4" step=".1" value="${it.ph||1.2}"></div><div class="f"><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center"><input id="pEsp" type="checkbox"${it.sinEsp?'':' checked'}> Con espaldar (fondo)</label></div></div>
+  <div class="row2"><div class="f"><label for="pSil">Sillas arriba del palco</label><input id="pSil" type="number" min="0" max="120" step="1" value="${it.sillas??Math.floor(((it.pw||12)-2.9)/1.1)+1}"></div><div class="f"><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center"><input id="pOcu" type="checkbox"${it.ocup?' checked':''}> Ocupadas por autoridades</label></div></div>
+  <div class="row2"><label style="display:flex;gap:8px;align-items:center"><input id="pAtr" type="checkbox"${it.sinAtril?'':' checked'}> Atril</label><label style="display:flex;gap:8px;align-items:center"><input id="pBan" type="checkbox"${it.sinBand?'':' checked'}> Banderas en el palco</label></div>`:''}
   ${it.t==='abanderado'?`<div class="f"><label for="pUv">Uniforme</label><select id="pUv">${[['','Según la bandera'],['policia','Uniforme azul'],['cadete','Cadete IESP'],['cadete_gala_azul','Cadete – gala azul'],['cadete_gala_blanca','Cadete – gala blanca'],['cadete_camisa','Cadete – camisa manga corta']].map(([k,l])=>`<option value="${k}"${(it.uv||'')===k?' selected':''}>${l}</option>`).join('')}</select></div><label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px"><input id="pEsc" type="checkbox" ${it.sinEsc?'':'checked'} style="width:20px;height:20px">Con sus dos escoltas (detrás)</label>`:''}
   ${hasR&&!ru&&!sec?`<div class="f"><label for="pOrd">Orden en desfile (0 = no desfila)</label><input id="pOrd" type="number" min="0" step="1" value="${it.ord||0}"></div>`:''}
   <div class="acts"><button class="btn" id="pDup">Duplicar</button>${ru||sec?'':'<button class="btn" id="pPov">Ver desde aquí</button>'}<button class="btn" id="pFoc">Centrar</button><button class="btn dng" id="pDel">Eliminar</button></div>`;
@@ -832,6 +836,8 @@ function renderProps(){
     up(i=>{if(L.length){i.units=L;const N=L.length;if(N<=(i.cols||1)&&(i.rows||1)===1){i.cols=N}else i.rows=Math.ceil(N/(i.cols||1));if(N===i.rows*i.cols)delete i.n;else i.n=N}else delete i.units});renderProps()});
   $('#pUv')?.addEventListener('change',e=>up(i=>{if(e.target.value)i.uv=e.target.value;else delete i.uv}));
   [['pPw','pw',2,60],['pPd','pd',2,30],['pPh','ph',.2,4]].forEach(([id,k,a,b])=>$('#'+id)?.addEventListener('change',e=>up(i=>{const v=+e.target.value;if(v)i[k]=Math.min(b,Math.max(a,v))})));
+  $('#pSil')?.addEventListener('change',e=>up(i=>{i.sillas=Math.min(120,Math.max(0,Math.round(+e.target.value||0)))}));
+  [['pOcu','ocup',0],['pAtr','sinAtril',1],['pBan','sinBand',1]].forEach(([id,k,inv])=>$('#'+id)?.addEventListener('change',e=>up(i=>{if(e.target.checked!==!!inv)i[k]=1;else delete i[k]})));
   $('#pEsp')?.addEventListener('change',e=>up(i=>{if(e.target.checked)delete i.sinEsp;else i.sinEsp=1}));
   $('#pEsc')?.addEventListener('change',e=>up(i=>{if(e.target.checked)delete i.sinEsc;else i.sinEsc=true}));
   $('#pTuc')?.addEventListener('change',e=>up(i=>i.tuc=e.target.value.trim()));
