@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 11-12 22:05</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 11-12 22:15</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -487,13 +487,14 @@ const T={
   cono:{n:'Cono',size:[.45,.45],sp:[2,2],make:cono},
   carpa:{n:'Carpa',vars:{policial:'Puesto policial',sanitaria:'Puesto sanitario'},size:[3.2,3.2],sp:[4,4],make:carpa},
   sector:{n:'Sector rotulado',size:[1,1],sp:[1,1]},
-  ruta:{n:'Recorrido de desfile',size:[1,1],sp:[1,1]}
+  ruta:{n:'Recorrido de desfile',size:[1,1],sp:[1,1]},
+  calzada:{n:'Calzada (asfalto)',size:[1,1],sp:[1,1]}
 };
 const CATS=[
   ['PERSONAL',[['persona','policia',1,1,'Efectivo','#2b3f66'],['persona','policia',4,10,'Formación','#2b3f66'],['persona','tactico',4,8,'Infantería','#1f2226'],['persona','camuflado',4,8,'Camuflado','#3b4a2c'],['persona','cadete_gala_azul',5,10,'Cadetes','#18233f'],['abanderado','argentina',1,5,'Abanderados','#74acdf'],['binomio','pastor',1,1,'Binomio K9','#6b4a2a'],['binomio','pastor',2,5,'Formación de canes','#6b4a2a'],['caballo','alazan',1,1,'Jinete','#7a4a26'],['caballo','alazan',3,6,'Formación de caballería','#7a4a26'],['banda','mixta',6,8,'Banda de música','#7d1b22'],['banda','director',1,1,'Tambor mayor','#d9b44a'],['civil','autoridad',1,1,'Autoridad','#2a2b30'],['civil','civil',5,12,'Público','#5d7fa3']]],
   ['VEHÍCULOS',[['camioneta','fluor',1,1,'Camioneta flúor','#c8f000'],['camioneta','negro',1,1,'Camioneta negra','#141619'],['camioneta','rojo',1,1,'Camioneta roja','#b3201c'],['trafic','policial',1,1,'Trafic','#eef1f4'],['trafic','ambulancia',1,1,'Ambulancia','#c81e1e'],['camion','infanteria',1,1,'Camión infantería','#17181b'],['camion','caballeria',1,1,'Camión caballería','#17181b'],['camion','jaula',1,1,'Camión jaula','#6d747d'],['moto','policial_conductor',1,1,'Moto','#eef1f4'],['moto','policial_conductor',2,5,'Formación de motos','#c8f000'],['moto','blanca_conductor',1,1,'Moto blanca','#f4f6f8'],['moto','domt_conductor',1,1,'Moto D.O.M.T.','#17181b'],['bici','policial',1,1,'Bicicleta','#1c3c8c']]],
   ['LOGÍSTICA',[['palco',null,1,1,'Palco','#3a3f4a'],['bandera','argentina',1,1,'Mástil','#74acdf'],['bano','azul',1,4,'Baños químicos','#1f5fbf'],['valla',null,1,6,'Vallado','#9aa2ab'],['cono',null,1,5,'Conos','#ff6a13'],['carpa','policial',1,1,'Carpa','#14234a'],['perro','pastor',1,1,'Can suelto','#6b4a2a']]],
-  ['CROQUIS',[['sector',null,1,1,'Sector rotulado','#1e2bd6'],['ruta',null,1,1,'Recorrido de desfile','#ffd24a']]]
+  ['CROQUIS',[['sector',null,1,1,'Sector rotulado','#1e2bd6'],['ruta',null,1,1,'Recorrido de desfile','#ffd24a'],['calzada',null,1,1,'Calzada (tapar autos)','#55585d']]]
 ];
 
 /* ---------- Escena ---------- */
@@ -598,6 +599,15 @@ const tucTxt=t=>{t=String(t||'').trim().toUpperCase();return!t?'':/^TUC/.test(t)
 const unitTxt=u=>{const[a,...b]=String(u).split(/\s*[-–]\s*/);return[tucTxt(a),b.join(' - ')].filter(Boolean).join('\n').toUpperCase()};
 const lblText=it=>[it.label,tucTxt(it.tuc),it.chofer].filter(Boolean).join('\n').toUpperCase();
 const ARW=(()=>{const sh=new THREE.Shape();sh.moveTo(-.5,-.4);sh.lineTo(0,.6);sh.lineTo(.5,-.4);sh.lineTo(0,-.15);sh.closePath();const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);g.rotateY(Math.PI);g.scale(1,1,-1);return g})();
+function calzCanvas(it,w,d){
+  const W=1024,H=Math.max(32,Math.min(2048,Math.round(W*d/w))),c=document.createElement('canvas'),x=c.getContext('2d'),ppm=W/w;c.width=W;c.height=H;
+  x.fillStyle=it.col||'#55585d';x.fillRect(0,0,W,H);let sd=3;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+  for(let i=0;i<W*H/60;i++){x.fillStyle=rnd()<.5?'rgba(0,0,0,.08)':'rgba(255,255,255,.06)';x.fillRect(rnd()*W,rnd()*H,2,2)}
+  const L=Math.max(1,it.lanes??3),lw=Math.max(2,.15*ppm);x.fillStyle='#f2f2f2';
+  if(it.edge!==false){x.fillRect(0,lw,W,lw);x.fillRect(0,H-2*lw,W,lw)}
+  for(let i=1;i<L;i++){const y=H*i/L-lw/2;for(let a=0;a<W;a+=6*ppm)x.fillRect(a,y,3*ppm,lw)}
+  return c;
+}
 function sectorCanvas(it,w,d){
   const W=1024,H=Math.max(64,Math.min(2048,Math.round(W*d/w))),c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
   x.fillStyle=it.col||'#1e2bd6';x.fillRect(0,0,W,H);x.strokeStyle='#ffffffcc';x.lineWidth=Math.max(4,H*.03);x.strokeRect(x.lineWidth/2,x.lineWidth/2,W-x.lineWidth,H-x.lineWidth);
@@ -616,6 +626,10 @@ function build(it){
       const seg=new THREE.Mesh(G.box,rm);seg.scale.set(wid,.06,L);seg.position.set((x+px)/2,.1,(z+pz)/2);seg.rotation.y=a;seg.receiveShadow=true;g.add(seg);
       for(let k=6;k<L-3;k+=14){const ar=new THREE.Mesh(ARW,am);ar.scale.setScalar(wid*.55);ar.position.set(px+dx*k/L,.16,pz+dz*k/L);ar.rotation.y=a;g.add(ar)}});
     const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);w=Math.max(...xs)-Math.min(...xs)+wid;d=Math.max(...zs)-Math.min(...zs)+wid;cx=(Math.max(...xs)+Math.min(...xs))/2;cz=(Math.max(...zs)+Math.min(...zs))/2;h=.5;
+  }else if(it.t==='calzada'){
+    w=it.w||40;d=it.d||12;const tex=new THREE.CanvasTexture(calzCanvas(it,w,d));tex.anisotropy=8;tex.colorSpace=THREE.SRGBColorSpace;
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,.04,d),[0,1,2,3,4,5].map(i=>new THREE.MeshStandardMaterial({color:i===2?'#fff':(it.col||'#55585d'),map:i===2?tex:null,roughness:.95})));
+    m.position.y=.03;m.receiveShadow=true;m.userData.own=1;g.add(m);h=.1;
   }else if(it.t==='sector'){
     w=it.w||20;d=it.d||8;const tex=new THREE.CanvasTexture(sectorCanvas(it,w,d));tex.anisotropy=8;tex.colorSpace=THREE.SRGBColorSpace;
     const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),[0,1,2,3,4,5].map(i=>{const mm=new THREE.MeshStandardMaterial({color:i===2?'#fff':it.col||'#1e2bd6',map:i===2?tex:null,transparent:true,opacity:.9,roughness:.8});return mm}));
@@ -691,7 +705,7 @@ function select(id){sel=id;objs.forEach((g,k)=>selVis(g,k===id));renderProps()}
 const cur=()=>items.find(i=>i.id===sel);
 function renderProps(){
   const it=cur(),p=$('#props');if(!it){p.style.display='none';return}
-  const t=T[it.t],sec=it.t==='sector',ru=it.t==='ruta',hasR=items.some(i=>i.t==='ruta');
+  const t=T[it.t],cz=it.t==='calzada',sec=it.t==='sector'||cz,ru=it.t==='ruta',hasR=items.some(i=>i.t==='ruta');
   p.innerHTML=`<h3>${esc(t.n)}</h3>
   <div class="f"><label for="pL">Rótulo</label><input id="pL" value="${esc(it.label||'')}" placeholder="Ej.: Infantería, Móviles negros"></div>
   ${t.vars?`<div class="f"><label for="pV">Tipo</label><select id="pV">${Object.entries(t.vars).map(([k,v])=>`<option value="${k}"${k===it.v?' selected':''}>${esc(v)}</option>`).join('')}</select></div>`:''}
@@ -703,7 +717,9 @@ function renderProps(){
   <p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Pegá las coordenadas copiadas de Google Maps (clic derecho sobre el punto).</p>`:''}
   <div class="row2" style="margin-top:6px"><input id="pX" type="number" step=".1" value="${it.x.toFixed(1)}" aria-label="Este (m)" title="Este (m)"><input id="pZ" type="number" step=".1" value="${(-it.z).toFixed(1)}" aria-label="Norte (m)" title="Norte (m)"></div>
   <p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Izquierda: metros al este · Derecha: metros al norte</p></div>
-  ${ru?`<div class="row2"><div class="f"><label for="pW">Ancho de calle (m)</label><input id="pW" type="number" min="1" step="1" value="${it.w||6}"></div><div class="f"><label for="pVel">Velocidad (m/s)</label><input id="pVel" type="number" min=".2" step=".1" value="${it.vel||1.5}"></div></div>
+  ${cz?`<div class="row2"><div class="f"><label for="pW">Largo (m)</label><input id="pW" type="number" min="1" step="1" value="${it.w||40}"></div><div class="f"><label for="pD">Ancho (m)</label><input id="pD" type="number" min="1" step=".5" value="${it.d||12}"></div></div>
+  <div class="row2"><div class="f"><label for="pLn">Carriles</label><input id="pLn" type="number" min="1" max="8" value="${it.lanes??3}"></div><div class="f"><label for="pC">Color</label><input id="pC" type="color" value="${it.col||'#55585d'}"></div></div>
+  <p style="margin:-2px 0 8px;font-size:13px;color:var(--mut)">Ponela sobre la calle para tapar los autos de la imagen. Se gira y se mueve como cualquier elemento.</p>`:ru?`<div class="row2"><div class="f"><label for="pW">Ancho de calle (m)</label><input id="pW" type="number" min="1" step="1" value="${it.w||6}"></div><div class="f"><label for="pVel">Velocidad (m/s)</label><input id="pVel" type="number" min=".2" step=".1" value="${it.vel||1.5}"></div></div>
   <div class="row2"><div class="f"><label for="pGap">Separación entre grupos (m)</label><input id="pGap" type="number" min="0" step="1" value="${it.gap??8}"></div><div class="f"><label>Largo</label><b style="font:700 22px 'Barlow Condensed';color:var(--gold)">${Math.round(rutaLen(it))} m · ${it.pts.length} puntos</b></div></div>
   <p style="margin:0 0 8px;font-size:13px;color:var(--mut)">Desfilan los elementos con «Orden en desfile» mayor que 0, en ese orden.</p>
   <div class="acts" style="margin-bottom:10px"><button class="btn on" id="pPlay">Reproducir desfile</button><button class="btn" id="pAuto">Ordenar automáticamente</button><button class="btn" id="pPts">Agregar puntos</button><button class="btn" id="pUndoPt">Quitar último punto</button></div>`:sec?`<div class="row2"><div class="f"><label for="pW">Ancho (m)</label><input id="pW" type="number" min="1" step="1" value="${it.w||20}"></div><div class="f"><label for="pD">Largo (m)</label><input id="pD" type="number" min="1" step="1" value="${it.d||8}"></div></div>
@@ -761,6 +777,7 @@ function renderProps(){
   for(const[id,k]of[['#pUc','uc'],['#pPc','pc'],['#pHc','hc'],['#pVc','vc'],['#pMc','mc'],['#pMc2','mc2'],['#pBc','bc']])$(id)?.addEventListener('change',e=>up(i=>i[k]=e.target.value));
   $('#pBcR')?.addEventListener('click',()=>{up(i=>delete i.bc);renderProps()});
   $('#pUr')?.addEventListener('click',()=>{up(i=>{delete i.uc;delete i.pc;delete i.hc;delete i.vc});renderProps()});
+  $('#pLn')?.addEventListener('change',e=>up(i=>i.lanes=Math.min(8,Math.max(1,Math.round(+e.target.value||3)))));
   $('#pVel')?.addEventListener('change',e=>up(i=>i.vel=Math.max(.2,+e.target.value||1.5),false));
   $('#pGap')?.addEventListener('change',e=>up(i=>i.gap=Math.max(0,+e.target.value||0),false));
   $('#pOrd')?.addEventListener('change',e=>up(i=>i.ord=Math.max(0,Math.round(+e.target.value||0)),false));
