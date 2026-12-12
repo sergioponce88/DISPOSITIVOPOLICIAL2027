@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 21:30</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 21:45</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -423,16 +423,17 @@ const musico=(k,it)=>[...person('banda','pie',OV(it)),...INS[k]()];
 function mastil(v){return[P(G.box,M('#9aa0a6'),[0,.15,0],[.6,.3,.6]),P(G.cyl,M('#c8ccd2',{m:.7,r:.3}),[0,4.15,0],[.1,8,.1]),P(G.sph,M('#c9a24a',{m:.8,r:.3}),[0,8.2,0],[.18,.18,.18]),P(G.flag,flagMat(v),[.05,7.2,0],[2.7,1.7,1])]}
 function abanderado(v,it){const u=it?.uv||(v==='policia'?'policia':'cadete'),ov=OV(it);return[...person(u,'pie',ov),P(G.cyl,M('#c9a24a',{m:.6}),[.3,1.55,-.12],[.04,2.6,.04]),P(G.flag,flagMat(v),[.32,2.4,-.12],[1.4,.9,1]),
   ...(it?.sinEsc?[]:[...shift(person(u,'pie',ov),-.45,0,1.1),...shift(person(u,'pie',ov),.45,0,1.1)])]}
-function palco(v){
-  const st=v==='sin_techo',o=[],nv=M('#14234a',{r:.9}),pl=M('#3a3f4a');
-  o.push(P(G.box,pl,[0,.6,0],[12,1.2,6]),P(G.box,nv,[0,.6,-3.01],[12,1.2,.04]),P(G.box,M('#c9a24a'),[0,1.12,-3.03],[12,.1,.04]),
-    P(G.box,nv,[0,3.0,2.92],[12,3.6,.16]),P(G.box,M('#c9a24a'),[0,1.6,2.82],[12,.14,.04]),
-    P(G.box,M('#5a3b22'),[0,1.75,-2.3],[.7,1.1,.5]));
-  if(!st)o.push(P(G.box,M('#f0f0f0',{r:.6}),[0,4.9,0],[12.6,.2,6.6]));
-  if(!st)for(const x of[-6,6])for(const z of[-3,3])o.push(P(G.cyl,M('#c8ccd2',{m:.6}),[x,3.0,z],[.14,3.6,.14]));
-  for(let i=0;i<4;i++)o.push(P(G.box,pl,[7.36-i*.32,.15+.15*i,-1.2],[.32,.3+.3*i,1.6]));
-  for(let x=-4.5;x<=4.6;x+=1.1)o.push(P(G.box,M('#222'),[x,1.45,.9],[.5,.5,.5]),P(G.box,M('#222'),[x,1.9,1.13],[.5,.6,.06]));
-  for(const x of[-5.6,5.6])o.push(P(G.cyl,M('#c9a24a',{m:.6}),[x,2.4,-2.6],[.05,2.4,.05]),P(G.flag,flagMat('argentina'),[x+.03,3.1,-2.6],[1.3,.8,1]));
+function palco(v,it={}){
+  const st=v==='sin_techo',o=[],nv=M('#14234a',{r:.9}),pl=M('#3a3f4a'),W=it.pw||12,D=it.pd||6,H=it.ph||1.2,hw=W/2,hd=D/2,esp=!it.sinEsp;
+  o.push(P(G.box,pl,[0,H/2,0],[W,H,D]),P(G.box,nv,[0,H/2,-hd-.01],[W,H,.04]),P(G.box,M('#c9a24a'),[0,H-.08,-hd-.03],[W,.1,.04]),
+    P(G.box,M('#5a3b22'),[0,H+.55,-hd+.7],[.7,1.1,.5]));
+  if(esp)o.push(P(G.box,nv,[0,H+1.8,hd-.08],[W,3.6,.16]),P(G.box,M('#c9a24a'),[0,H+.4,hd-.18],[W,.14,.04]));
+  else o.push(P(G.box,M('#c9a24a'),[0,H+.5,hd-.05],[W,.06,.06]));
+  if(!st)o.push(P(G.box,M('#f0f0f0',{r:.6}),[0,H+3.7,0],[W+.6,.2,D+.6]));
+  if(!st)for(const x of[-hw,hw])for(const z of[-hd,hd])o.push(P(G.cyl,M('#c8ccd2',{m:.6}),[x,(H+3.6)/2,z],[.14,H+3.6,.14]));
+  const ns=Math.max(1,Math.ceil(H/.3));for(let i=0;i<ns;i++)o.push(P(G.box,pl,[hw+1.36-i*.32,(i+1)*H/ns/2,-hd+1.8],[.32,(i+1)*H/ns,1.6]));
+  for(let x=-hw+1.5;x<=hw-1.4;x+=1.1)o.push(P(G.box,M('#222'),[x,H+.25,Math.min(hd-1.1,.9)],[.5,.5,.5]),P(G.box,M('#222'),[x,H+.7,Math.min(hd-1.1,.9)+.23],[.5,.6,.06]));
+  for(const x of[-hw+.4,hw-.4])o.push(P(G.cyl,M('#c9a24a',{m:.6}),[x,H+1.2,-hd+.4],[.05,2.4,.05]),P(G.flag,flagMat('argentina'),[x+.03,H+1.9,-hd+.4],[1.3,.8,1]));
   return o;
 }
 const BAN={};
@@ -491,7 +492,7 @@ const T={
   moto:{n:'Moto',vars:{policial_conductor:'Policial con motorista',policial:'Policial sin conductor',domt_conductor:'Negra D.O.M.T. con motorista',domt:'Negra D.O.M.T. sin conductor',blanca_conductor:'Blanca con motorista',blanca:'Blanca sin conductor',camuflado_conductor:'Camuflada con conductor',camuflado:'Camuflada sin conductor',civil:'Particular'},size:[.85,2.2],sp:[1.6,3],k:'moto',uni:'motorista',make:(v,it)=>moto(v,it)},
   bici:{n:'Bicicleta',vars:{policial:'Policial con ciclista',civil:'Sin ciclista'},size:[.6,1.8],sp:[1.2,2.6],k:'bici',uni:'ciclista',make:(v,it)=>bike(v,it)},
   banda:{n:'Banda de música',vars:{mixta:'Mixta (por filas)',trompeta:'Trompetas',tambor:'Tambores',bombo:'Bombos',platillos:'Platillos',tuba:'Tubas',director:'Tambor mayor'},size:[.7,.6],sp:[1.1,1.3],k:'pol',uni:'banda',make:(v,it)=>musico(v==='mixta'?'trompeta':v,it),rowMake:(v,r,it)=>musico(v==='mixta'?MIX[r%MIX.length]:v,it)},
-  palco:{n:'Palco',vars:{techo:'Con techo',sin_techo:'Sin techo'},size:[13,6.6],sp:[14,8],make:v=>palco(v)},
+  palco:{n:'Palco',vars:{techo:'Con techo',sin_techo:'Sin techo'},size:[13,6.6],sp:[14,8],make:(v,it)=>palco(v,it)},
   bandera:{n:'Mástil con bandera',vars:{argentina:'Argentina',policia:'Policial'},size:[3,1],sp:[3.5,3],make:mastil},
   caballo:{n:'Caballería (jinete)',vars:{alazan:'Caballo alazán',zaino:'Caballo zaino',tordillo:'Caballo tordillo',negro:'Caballo negro',blanco:'Caballo blanco'},size:[.8,2.6],sp:[1.6,3.4],k:'cab',uni:1,make:(v,it)=>caballo(v,it)},
   sillas:{n:'Sillas con público',vars:{familia:'Familiares – sillas blancas',familia_negras:'Familiares – sillas negras',autoridades:'Invitados / autoridades',vacias:'Sillas vacías blancas',vacias_negras:'Sillas vacías negras'},size:[.55,.55],sp:[.62,1.05],k:'silla',nv:8,make:(v,it)=>sentado(0,it),varMake:(v,k,it)=>sentado(k,it)},
@@ -680,8 +681,8 @@ function build(it){
         const c=textCanvas(unitTxt(u),'#14234a','#ffffff',40),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
         const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));sp.renderOrder=9;const k=.42*c.height/(40*1.45);sp.scale.set(k*c.width/c.height,k,1);
         sp.position.set(v.x,hh,v.z);sp.name='ulbl';sp.visible=showLbl;g.add(sp)})}
-    w=((it.cols||1)-1)*(it.sx??t.sp[0])+Math.max(t.size[0],t.size[1]);d=((it.rows||1)-1)*(it.sz??t.sp[1])+Math.max(t.size[0],t.size[1]);
-    h=it.t==='palco'?5:it.t==='bandera'?8.4:it.t==='camion'?3.4:2.2;
+    w=((it.cols||1)-1)*(it.sx??t.sp[0])+Math.max(t.size[0],t.size[1]);if(it.t==='palco'){w=(it.pw||12)+3;d=(it.pd||6)+.6}else{d=((it.rows||1)-1)*(it.sz??t.sp[1])+Math.max(t.size[0],t.size[1]);}
+    h=it.t==='palco'?(it.ph||1.2)+3.8:it.t==='bandera'?8.4:it.t==='camion'?3.4:2.2;
   }
   const ring=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w+1,.05,d+1)),new THREE.LineBasicMaterial({color:'#ffd24a'}));
   ring.position.set(cx,.15,cz);ring.visible=sel===it.id;ring.name='ring';g.add(ring);g.userData.dims=[w,d];
@@ -785,6 +786,8 @@ function renderProps(){
   ${(()=>{const key=it.t==='moto'&&it.v.startsWith('policial')?'motopol':it.t==='moto'&&it.v.startsWith('domt')?'domt':(it.t==='camioneta'||it.t==='camion')&&DEFN[it.v]?it.v:null;if(!key)return'';
     const dn=key==='motopol'?'0737':DEFN[key][0],dd=key==='motopol'?null:DEFN[key][1];
     return`<div class="row2"><div class="f"><label for="pNum">N° (ploteo)</label><input id="pNum" value="${esc(it.num||dn)}" maxlength="6"></div>${dd&&key!=='domt'?`<div class="f"><label for="pDep">Dependencia (ploteo)</label><input id="pDep" value="${esc((it.dep??dd).split('|').join(' / '))}"></div>`:''}</div>`})()}
+  ${it.t==='palco'?`<div class="row2"><div class="f"><label for="pPw">Ancho (m)</label><input id="pPw" type="number" min="2" max="60" step=".5" value="${it.pw||12}"></div><div class="f"><label for="pPd">Fondo (m)</label><input id="pPd" type="number" min="2" max="30" step=".5" value="${it.pd||6}"></div></div>
+  <div class="row2"><div class="f"><label for="pPh">Altura de la tarima (m)</label><input id="pPh" type="number" min=".2" max="4" step=".1" value="${it.ph||1.2}"></div><div class="f"><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center"><input id="pEsp" type="checkbox"${it.sinEsp?'':' checked'}> Con espaldar (fondo)</label></div></div>`:''}
   ${it.t==='abanderado'?`<div class="f"><label for="pUv">Uniforme</label><select id="pUv">${[['','Según la bandera'],['policia','Uniforme azul'],['cadete','Cadete IESP'],['cadete_gala_azul','Cadete – gala azul'],['cadete_gala_blanca','Cadete – gala blanca'],['cadete_camisa','Cadete – camisa manga corta']].map(([k,l])=>`<option value="${k}"${(it.uv||'')===k?' selected':''}>${l}</option>`).join('')}</select></div><label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px"><input id="pEsc" type="checkbox" ${it.sinEsc?'':'checked'} style="width:20px;height:20px">Con sus dos escoltas (detrás)</label>`:''}
   ${hasR&&!ru&&!sec?`<div class="f"><label for="pOrd">Orden en desfile (0 = no desfila)</label><input id="pOrd" type="number" min="0" step="1" value="${it.ord||0}"></div>`:''}
   <div class="acts"><button class="btn" id="pDup">Duplicar</button>${ru||sec?'':'<button class="btn" id="pPov">Ver desde aquí</button>'}<button class="btn" id="pFoc">Centrar</button><button class="btn dng" id="pDel">Eliminar</button></div>`;
@@ -828,6 +831,8 @@ function renderProps(){
   $('#pUn')?.addEventListener('change',e=>{const L=e.target.value.split(/\n|,|;/).map(t=>t.trim()).filter(Boolean).slice(0,2400);
     up(i=>{if(L.length){i.units=L;const N=L.length;if(N<=(i.cols||1)&&(i.rows||1)===1){i.cols=N}else i.rows=Math.ceil(N/(i.cols||1));if(N===i.rows*i.cols)delete i.n;else i.n=N}else delete i.units});renderProps()});
   $('#pUv')?.addEventListener('change',e=>up(i=>{if(e.target.value)i.uv=e.target.value;else delete i.uv}));
+  [['pPw','pw',2,60],['pPd','pd',2,30],['pPh','ph',.2,4]].forEach(([id,k,a,b])=>$('#'+id)?.addEventListener('change',e=>up(i=>{const v=+e.target.value;if(v)i[k]=Math.min(b,Math.max(a,v))})));
+  $('#pEsp')?.addEventListener('change',e=>up(i=>{if(e.target.checked)delete i.sinEsp;else i.sinEsp=1}));
   $('#pEsc')?.addEventListener('change',e=>up(i=>{if(e.target.checked)delete i.sinEsc;else i.sinEsc=true}));
   $('#pTuc')?.addEventListener('change',e=>up(i=>i.tuc=e.target.value.trim()));
   $('#pCho')?.addEventListener('change',e=>up(i=>i.chofer=e.target.value.trim()));
@@ -1045,7 +1050,7 @@ function renderPlayer(onlyTime){
 function goTo(p1,q1){tween={p0:camera.position.clone(),p1:new THREE.Vector3(...p1),q0:controls.target.clone(),q1:new THREE.Vector3(...q1),t0:performance.now()}}
 function verDesde(it){
   const g=objs.get(it.id);g.updateMatrixWorld();const[,d]=g.userData.dims||[1,1],pal=it.t==='palco';
-  const eye=g.localToWorld(new THREE.Vector3(0,pal?2.9:1.7,pal?-1.8:-(d/2+1))),look=g.localToWorld(new THREE.Vector3(0,pal?2.2:1.6,pal?-6:-(d/2+6)));
+  const ph=it.ph||1.2,pd=it.pd||6,eye=g.localToWorld(new THREE.Vector3(0,pal?ph+1.7:1.7,pal?-pd*.3:-(d/2+1))),look=g.localToWorld(new THREE.Vector3(0,pal?ph+1:1.6,pal?-pd*.3-4.2:-(d/2+6)));
   vista(false);pov=true;controls.minDistance=.3;goTo(eye.toArray(),look.toArray());
 }
 $('#bVistas').onclick=()=>{
