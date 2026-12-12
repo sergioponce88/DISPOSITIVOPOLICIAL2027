@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 11-12 20:00</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 11-12 21:45</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -654,6 +654,7 @@ function renderCount(){const c=counts();$('#cuenta').innerHTML=[['Efectivos',c.p
 /* ---------- Historial y guardado ---------- */
 const hist=[];
 const snap=()=>{phases[fase].items=items;return JSON.stringify({v:3,evento:$('#evento').value,base:{...base},phases,fase,views})};
+const PLACES=[['Plaza Independencia – calle 25 de Mayo (entre San Martín y 24 de Septiembre)',-26.83046,-65.20462],['Palacio de los Deportes – Parque 9 de Julio',-26.831571,-65.1814936]];
 const LIBK='croquis3d_lib';
 function libGet(){try{return JSON.parse(localStorage.getItem(LIBK)||'{}')}catch(e){return{}}}
 function libPut(name,js){try{const L=libGet();L[name]={js,t:Date.now()};localStorage.setItem(LIBK,JSON.stringify(L))}catch(e){}}
@@ -846,11 +847,13 @@ const openM=h=>{mbox.innerHTML=h;modal.classList.add('on')};const closeM=()=>mod
 modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-x]'))closeM()});
 $('#bNuevo').onclick=()=>openM(`<h3>Nuevo croquis</h3><p>El croquis actual queda guardado en <b>Mis croquis</b> (botón Abrir).</p>
   <div class="f"><label for="nN">Nombre del nuevo croquis</label><input id="nN" placeholder="Ej.: Acto Plaza Independencia 14-12"></div>
-  <div class="f"><label for="nQ">Lugar</label><input id="nQ" value="Plaza Independencia, San Miguel de Tucumán"></div>
+  <div class="f"><label for="nP">Lugar</label><select id="nP">${PLACES.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('')}<option value="x">Otro lugar (dirección o coordenadas)…</option></select></div>
+  <div class="f" id="nQw" style="display:none"><label for="nQ">Dirección o coordenadas</label><input id="nQ" placeholder="Ej.: Plaza Urquiza, San Miguel de Tucumán  ó  -26.8305, -65.2046"></div>
   <div class="acts" style="margin-bottom:14px"><button class="btn on" id="nGo">Crear en ese lugar</button></div><p>Otras opciones:</p><div class="acts"><button class="btn dng" id="mOk">Borrar todo</button><button class="btn" id="mDemo">Cargar ejemplo</button><button class="btn" data-x>Cancelar</button></div>`)||wire();
 function wire(){$('#mOk')&&($('#mOk').onclick=()=>{stopDes();items=[];phases=[{n:'Acto',items}];fase=0;renderFases();rebuildAll();select(null);commit();closeM()});$('#mDemo')&&($('#mDemo').onclick=()=>{demo();closeM()});
-  $('#nGo')&&($('#nGo').onclick=async()=>{const b=$('#nGo'),nm=$('#nN').value.trim()||$('#nQ').value.split(',')[0];b.textContent='Buscando el lugar…';
-    let ll;try{ll=await geocode($('#nQ').value)}catch(e){b.textContent='Lugar no encontrado: probá con otra dirección';return}
+  $('#nP')&&($('#nP').onchange=e=>{$('#nQw').style.display=e.target.value==='x'?'':'none'});
+  $('#nGo')&&($('#nGo').onclick=async()=>{const b=$('#nGo'),pv=$('#nP').value,pl=PLACES[+pv],nm=$('#nN').value.trim()||(pl?pl[0]:$('#nQ').value.split(',')[0]);b.textContent='Buscando el lugar…';
+    let ll=pl?[pl[1],pl[2]]:parseLL($('#nQ').value);if(!ll){try{ll=await geocode($('#nQ').value)}catch(e){b.textContent='Lugar no encontrado: probá con otra dirección';return}}
     commit();stopDes();items=[];phases=[{n:'Acto',items}];fase=0;views=[];$('#evento').value=nm;Object.assign(base,{mode:'sat',lat:ll[0],lon:ll[1],size:700});
     renderFases();rebuildAll();select(null);closeM();controls.target.set(0,0,0);vista(false);await applyBase();hist.length=0;commit()})}
 $('#bAbrir').onclick=()=>{const L=libGet(),ks=Object.keys(L).sort((a,b)=>L[b].t-L[a].t),cur0=$('#evento').value.trim();
