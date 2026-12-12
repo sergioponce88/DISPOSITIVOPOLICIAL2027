@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 11-12 21:45</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 11-12 22:05</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -548,10 +548,20 @@ function dropTiles(){if(tiles){tilesWrap.remove(tiles.group);tiles.dispose();til
 const rDown=new THREE.Raycaster(),DOWN=new THREE.Vector3(0,-1,0),_o=new THREE.Vector3();
 function gy(x,z){if(!tiles||tilesY0===null)return 0;rDown.set(_o.set(x,2000,z),DOWN);const h=rDown.intersectObject(tilesWrap,true)[0];return h?h.point.y:0}
 function refreshYs(){items.forEach(it=>{const g=objs.get(it.id);if(g)g.position.y=(it.e||0)+gy(it.x,it.z)})}
+/* Capturas nítidas georreferenciadas (Google Earth) */
+const OVS=[{src:'assets/ov-plaza-25mayo.jpg',lat:-26.83025379,lon:-65.20449243,mpp:.08,head:283.549}];
+const ovGroup=new THREE.Group();scene.add(ovGroup);
+function placeOverlays(){
+  ovGroup.clear();if(base.mode!=='sat')return;
+  for(const o of OVS){const[x,z]=fromLL(o.lat,o.lon);if(Math.hypot(x,z)>base.size)continue;
+    new THREE.TextureLoader().load(o.src,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(t.image.width*o.mpp,t.image.height*o.mpp),new THREE.MeshStandardMaterial({map:t,roughness:1,polygonOffset:true,polygonOffsetFactor:-2}));
+      m.rotation.set(-Math.PI/2,0,-o.head*D2R);m.position.set(x,.02,z);m.receiveShadow=true;ovGroup.add(m)})}
+}
 async function applyBase(){
-  dropTiles();ground.visible=outer.visible=base.mode!=='google';
+  dropTiles();ovGroup.clear();ground.visible=outer.visible=base.mode!=='google';
   try{
-    if(base.mode==='sat'){await loadSat(base.lat,base.lon,base.size);attr('Imágenes © Esri, Maxar, Earthstar Geographics')}
+    if(base.mode==='sat'){await loadSat(base.lat,base.lon,base.size);placeOverlays();attr('Imágenes © Esri, Maxar, Earthstar Geographics · Google')}
     else if(base.mode==='google'){let k='';try{k=localStorage.getItem('croquis3d_key')||''}catch(e){}await loadGoogle(base.lat,base.lon,k);attr('Datos del mapa © Google')}
     else{plano.mpp=.3;setPlano(plano.src,1600,582);attr('')}
     msg('');
@@ -993,10 +1003,10 @@ function croquis2D(fondo){
   const cam=new THREE.OrthographicCamera(-hw,hw,hh,-hh,1,6000);cam.position.set(cx,3000,cz);cam.up.set(0,0,-1);cam.lookAt(cx,0,cz);cam.updateMatrixWorld();
   const keep={bg:scene.background,fog:scene.fog,gv:ground.visible,ov:outer.visible,tv:tilesWrap.visible,pr:renderer.getPixelRatio()};
   objs.forEach(g=>{selVis(g,false);const s=g.getObjectByName('lbl');if(s)s.visible=false});
-  if(fondo==='blanco'){scene.background=new THREE.Color('#ffffff');ground.visible=outer.visible=tilesWrap.visible=false}scene.fog=null;
+  if(fondo==='blanco'){scene.background=new THREE.Color('#ffffff');ground.visible=outer.visible=tilesWrap.visible=ovGroup.visible=false}scene.fog=null;
   renderer.setPixelRatio(1);renderer.setSize(W,MH,false);renderer.render(scene,cam);
   x.fillStyle='#fff';x.fillRect(0,0,W,c.height);x.drawImage(renderer.domElement,0,HD);
-  Object.assign(scene,{background:keep.bg,fog:keep.fog});ground.visible=keep.gv;outer.visible=keep.ov;tilesWrap.visible=keep.tv;renderer.setPixelRatio(keep.pr);resize();
+  Object.assign(scene,{background:keep.bg,fog:keep.fog});ground.visible=keep.gv;outer.visible=keep.ov;tilesWrap.visible=keep.tv;ovGroup.visible=true;renderer.setPixelRatio(keep.pr);resize();
   objs.forEach((g,id)=>{selVis(g,id===sel);const s=g.getObjectByName('lbl');if(s)s.visible=showLbl});
   if(fondo==='blanco'){x.strokeStyle='#c9ced6';x.lineWidth=2;x.strokeRect(1,HD+1,W-2,MH-2)}
   // rótulos
