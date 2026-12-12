@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 11-12 22:45</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 12-12 01:00</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -499,7 +499,7 @@ const CATS=[
 
 /* ---------- Escena ---------- */
 const view=$('#view');
-const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,logarithmicDepthBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 view.prepend(renderer.domElement);
@@ -559,8 +559,8 @@ function placeOverlays(){
   ovGroup.clear();if(base.mode!=='sat')return;
   for(const o of OVS){const[x,z]=fromLL(o.lat,o.lon);if(Math.hypot(x,z)>base.size)continue;
     new THREE.TextureLoader().load(o.src,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
-      const m=new THREE.Mesh(new THREE.PlaneGeometry(t.image.width*o.mpp,t.image.height*o.mpp),new THREE.MeshStandardMaterial({map:t,alphaMap:FEATHER,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-2}));
-      m.rotation.set(-Math.PI/2,0,-o.head*D2R);m.position.set(x,.02,z);m.receiveShadow=true;ovGroup.add(m)})}
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(t.image.width*o.mpp,t.image.height*o.mpp),new THREE.MeshStandardMaterial({map:t,alphaMap:FEATHER,transparent:true,depthWrite:false,roughness:1}));
+      m.rotation.set(-Math.PI/2,0,-o.head*D2R);m.position.set(x,.025,z);m.renderOrder=-5;m.receiveShadow=true;ovGroup.add(m)})}
 }
 async function applyBase(){
   dropTiles();ovGroup.clear();ground.visible=outer.visible=base.mode!=='google';
