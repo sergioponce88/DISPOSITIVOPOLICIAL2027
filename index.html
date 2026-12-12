@@ -35,7 +35,7 @@ header h1{font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;mar
 .btn svg{width:16px;height:16px}
 </style>
 <header>
-  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 11-12 22:15</small></h1>
+  <h1>CROQUIS 3D <small style="font:500 12px Barlow;color:var(--mut)">versión 11-12 22:45</small></h1>
   <input id="evento" value="Formación de personal — Palacio de los Deportes" aria-label="Nombre del acto">
   <div class="tb">
     <button class="btn" id="bUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
@@ -550,13 +550,16 @@ const rDown=new THREE.Raycaster(),DOWN=new THREE.Vector3(0,-1,0),_o=new THREE.Ve
 function gy(x,z){if(!tiles||tilesY0===null)return 0;rDown.set(_o.set(x,2000,z),DOWN);const h=rDown.intersectObject(tilesWrap,true)[0];return h?h.point.y:0}
 function refreshYs(){items.forEach(it=>{const g=objs.get(it.id);if(g)g.position.y=(it.e||0)+gy(it.x,it.z)})}
 /* Capturas nítidas georreferenciadas (Google Earth) */
-const OVS=[{src:'assets/ov-plaza-25mayo.jpg',lat:-26.83025379,lon:-65.20449243,mpp:.08,head:283.549}];
+const OVS=[{src:'assets/mosaico-plaza-independencia.jpg',lat:-26.830401,lon:-65.20435,mpp:.1302,head:0}];
+const FEATHER=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createImageData(256,256);
+  for(let j=0;j<256;j++)for(let i=0;i<256;i++){const e=Math.min(i,255-i,j,255-j)/12,v=Math.round(255*Math.min(1,e));const k=(j*256+i)*4;g.data[k]=g.data[k+1]=g.data[k+2]=v;g.data[k+3]=255}
+  x.putImageData(g,0,0);return new THREE.CanvasTexture(c)})();
 const ovGroup=new THREE.Group();scene.add(ovGroup);
 function placeOverlays(){
   ovGroup.clear();if(base.mode!=='sat')return;
   for(const o of OVS){const[x,z]=fromLL(o.lat,o.lon);if(Math.hypot(x,z)>base.size)continue;
     new THREE.TextureLoader().load(o.src,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
-      const m=new THREE.Mesh(new THREE.PlaneGeometry(t.image.width*o.mpp,t.image.height*o.mpp),new THREE.MeshStandardMaterial({map:t,roughness:1,polygonOffset:true,polygonOffsetFactor:-2}));
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(t.image.width*o.mpp,t.image.height*o.mpp),new THREE.MeshStandardMaterial({map:t,alphaMap:FEATHER,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-2}));
       m.rotation.set(-Math.PI/2,0,-o.head*D2R);m.position.set(x,.02,z);m.receiveShadow=true;ovGroup.add(m)})}
 }
 async function applyBase(){
